@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><body style="margin:0;font:12px sans-serif">
+<script>
+const P=[['toumai',16.25,17.5],['laetoli',-3.22,35.19],['lomekwi',3.8742,35.7508],['hadar',11.167,40.633],['sterkfontein',-26.0157,27.7346],['olduvai',-2.9936,35.3511],['olorgesailie',-1.5779,36.4462],['irhoud',31.855,-8.8725],['blombos',-34.4144,21.2225]];
+document.write(P.map(([n,a,b])=>`<div style="display:inline-block;margin:2px">${n}<br><iframe width="380" height="210" src="https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d${a}!2d${b}!4f-0!5f1"></iframe></div>`).join('')+'<hr>'+P.slice(0,3).map(([n,a,b])=>`<div style="display:inline-block;margin:2px">${n} sat<br><iframe width="380" height="210" src="https://maps.google.com/maps?q=${a},${b}&t=k&z=14&output=embed"></iframe></div>`).join(''));
+</script></body></html>
