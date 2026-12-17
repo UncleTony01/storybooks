@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Footprints of Our Ancestors</title>
-<meta name="claude:search" content="An interactive learning expedition to nine prehistoric and human-origins sites across Africa for junior school learners. Learners tap sites on a map of Africa, explore real photographs of fossils and sites by tapping numbered clue spots on skulls, footprints and stone tools, listen to a guide read each page aloud, and answer quiz questions to earn passport stamps. Educational explorer game, virtual field trip, fossil hunt.">
+<title>Cradle of Artifacts: Africa</title>
+<meta name="claude:search" content="Cradle of Artifacts: Africa is an interactive learning expedition to nine prehistoric and human-origins sites across Africa for junior school learners. Learners fly across a satellite map of Africa, open each site to see real landscape photos, a live satellite and Street View glimpse and reconstructions of the ancient past, then tap clues on photos of fossils and artifacts and answer quizzes. Virtual field trip, archaeology explorer, fossil museum tour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +21,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 .btn svg{width:18px;height:18px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
 
@@ -30,7 +31,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 .topbar .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .topbar .pill[aria-pressed=false]{opacity:.55}
 </style>
-<div class="topbar"><b>Footprints of Our Ancestors</b><span class="pill" id="stampCount">0 / 9 stamps</span><button class="pill" id="snd" aria-pressed="true">Sounds</button></div>
+<div class="topbar"><b>Cradle of Artifacts: Africa</b><span class="pill" id="stampCount">0 / 9 stamps</span><button class="pill" id="snd" aria-pressed="true">Sounds</button></div>
 
 <style>
 #home .hero{background:var(--deep);color:#f6ede4;padding:22px 16px 26px}
@@ -45,29 +46,33 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 .bubble::before{content:"";position:absolute;left:-9px;top:20px;border:9px solid transparent;border-right-color:#fff;border-left:0}
 .bubble .who{display:block;font-weight:800;color:#b4561c;font-size:13px;margin-bottom:2px}
 .bubble .btn{margin-top:10px;min-height:40px;padding:8px 14px;font-size:14px}
-.mapwrap{position:relative}
-#map{width:100%;height:auto;display:block}
-#map .chip{cursor:pointer}
-#map .chip rect{fill:#fff;stroke:var(--earth);stroke-width:2}
-#map .chip text{font:600 12px Lexend,sans-serif;fill:#21160f}
-#map .chip.done rect{fill:var(--jade);stroke:var(--jade)}
-#map .chip.done text{fill:#fff}
-#map .chip:hover rect,#map .chip:focus-visible rect{stroke:var(--jade);stroke-width:3}
-#map .pin{fill:#ffd166;stroke:var(--deep);stroke-width:1.5}
-#map .lead{stroke:#ffd166;stroke-width:1.3;stroke-dasharray:3 3;fill:none}
-.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{50%{transform:scale(1.6);opacity:.35}}
+.mapwrap{position:relative;border-radius:20px;overflow:hidden;border:3px solid rgba(255,255,255,.18)}
+#map{height:clamp(380px,64vh,600px);background:#06142b;font:inherit}
+.mk{width:32px;height:32px;border-radius:50%;background:#ffd166;color:#21160f;font:800 15px Lexend,sans-serif;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,209,102,.35),0 3px 8px rgba(0,0,0,.5);cursor:pointer}
+.mk.done{background:var(--jade);color:#fff;box-shadow:0 0 0 5px rgba(19,168,158,.4),0 3px 8px rgba(0,0,0,.5)}
+.leaflet-tooltip.lbl{background:rgba(20,14,10,.82);color:#fff;border:0;border-radius:8px;font:600 12px Lexend,sans-serif;padding:3px 8px;box-shadow:none}
+.leaflet-tooltip.lbl::before{display:none}
+.leaflet-popup-content-wrapper{border-radius:16px}
+.leaflet-popup-content{margin:12px;font:15px/1.4 Lexend,sans-serif;width:230px!important}
+.pop img{width:100%;height:120px;object-fit:cover;border-radius:10px;display:block;background:#222}
+.pop b{display:block;font-size:17px;margin-top:8px}
+.pop span{display:block;color:#5c4d42;font-size:13px}
+.pop .btn{margin-top:8px;width:100%;justify-content:center}
+.sitechips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sitechips button{background:rgba(255,255,255,.12);color:#f6ede4;border-radius:999px;padding:8px 12px;font-size:13px;min-height:40px}
+.sitechips button.done{background:var(--jade)}
+.sitechips button:hover{background:rgba(255,255,255,.25)}
 .maphint{font-size:14px;color:#e6d8ca;margin:6px 0 0;text-align:center}
 </style>
 <main id="home">
  <section class="hero">
   <div class="hero-in">
    <div>
-    <h1>Footprints of Our <span>Ancestors</span></h1>
-    <p class="lede">An expedition to nine prehistoric sites across Africa, the continent where the human story began. Explore each dig site, find the clues, answer the quiz and collect a passport stamp.</p>
+    <h1>Cradle of <span>Artifacts</span>: Africa</h1>
+    <p class="lede">Fossils, footprints, tools and treasures from the dawn of humanity. Fly across a real satellite map of Africa to nine prehistoric sites, see each place as it is today and as it was long ago, explore the artifacts and collect a passport stamp.</p>
     <div class="guide" id="introGuide"></div>
    </div>
-   <div class="mapwrap"><svg id="map" viewBox="0 0 560 450" role="img" aria-label="Map of Africa with nine prehistoric sites"></svg><p class="maphint">Tap a site name on the map, or use the bigger timeline cards below.</p></div>
+   <div><div class="mapwrap"><div id="map" role="application" aria-label="Satellite map of Africa with nine prehistoric sites"></div></div><div class="sitechips" id="chips"></div><p class="maphint">Tap a numbered site on the map or a name above. Drag and zoom to explore Africa from space.</p></div>
   </div>
  </section>
 
@@ -110,6 +115,25 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 .shead h2{font-size:clamp(26px,5vw,40px);font-weight:800;flex:1 1 240px}
 .shead .meta{font-weight:600;font-size:15px;display:block;margin-top:4px}
 .shead .btn{background:var(--deep);color:#fff}
+.visit{background:var(--deep);color:#f6ede4;padding:16px 16px 20px}
+.visit-in{max-width:1240px;margin:0 auto}
+.visit h3{font-size:22px;font-weight:800;margin-bottom:10px}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.vtabs button{min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1);color:#f6ede4;font-weight:600}
+.vtabs button[aria-selected=true]{background:var(--earth);color:#21160f}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{margin:0;flex:0 0 min(100%,820px);scroll-snap-align:start}
+.gal img,.vframe,.thenimg{width:100%;height:clamp(260px,56vh,520px);object-fit:cover;border-radius:16px;display:block;background:#111;border:0}
+.thenimg{object-fit:contain;background:#0d0906}
+figcaption,.vnote{font-size:13.5px;color:#cdbcae;margin-top:6px}
+figcaption b{color:#fff;font-weight:600}
+figcaption a,.vnote a{color:#ffd166}
+.vempty{background:rgba(255,255,255,.06);border-radius:16px;padding:22px;font-size:16px}
+.vempty .btn{margin-top:12px}
+.then{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.then.has{grid-template-columns:minmax(0,5fr) minmax(0,4fr);align-items:start}}
+.then p.big{font-size:18px;margin:0}
+.tag{display:inline-block;background:var(--earth);color:#21160f;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-bottom:8px}
 .sgrid{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.sgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.scenebox{position:sticky;top:70px}}
 .scenebox{border-radius:20px;overflow:hidden;background:var(--deep);position:relative}
@@ -143,6 +167,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
   <button class="btn" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>
   <h2 id="sName"></h2>
  </div></header>
+ <section class="visit"><div class="visit-in">
+  <h3>Visit the place</h3>
+  <div class="vtabs" role="tablist" id="vtabs"><button role="tab" data-v="photos">Photos</button><button role="tab" data-v="sat">Satellite view</button><button role="tab" data-v="sv">Street View</button><button role="tab" data-v="then">Long ago</button></div>
+  <div class="vpanel" id="vpanel"></div>
+ </div></section>
  <div class="sgrid">
   <div class="scenebox"><div class="ph" id="ph"></div><p class="credit" id="credit"></p>
    <div class="scenebar"><span>Tap the glowing numbers on the photo to find the clues</span><span><b id="foundN">0</b> of 3 clues found</span></div></div>
@@ -180,8 +209,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outl
 footer{background:var(--deep);color:#cdbcae;font-size:14px;padding:18px 16px;text-align:center}
 footer a{color:#ffd166}
 </style>
-<footer>Made for Star Sheikh Academy learners. Photos from Wikimedia Commons, credited on each page. Facts checked against museum and research sources (Smithsonian Human Origins, Max Planck, National Museums of Kenya partners, Nature). <a href="../">More stories</a></footer>
+<footer>Cradle of Artifacts: Africa. Made for Star Sheikh Academy learners. Map imagery: NASA. Satellite and Street View: Google Maps. Photos from Wikimedia Commons, credited on each page. Facts checked against museum and research sources (Smithsonian Human Origins, Max Planck, National Museums of Kenya partners, Nature). <a href="../">More stories</a></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -193,6 +223,9 @@ const S=[
 {id:'toumai',name:'Toros-Menalla',short:'Toumaï, Chad',country:'Chad',age:'About 7 million years ago',ll:[18,16.5],chip:[170,84],scene:'desert',
  narr:"Welcome to the Djurab Desert in northern Chad. In 2001, a team led by Michel Brunet found a nearly complete skull here. They nicknamed it Toumaï, which means hope of life in the local Goran language. At about 7 million years old, it is one of the oldest possible members of the human family.",
  facts:[['Found','2001, French–Chadian team'],['Species','Sahelanthropus tchadensis'],['Nickname','Toumaï, "hope of life"'],['Big idea','Lived near the time the human and chimpanzee lines split'],["Dated by", "Comparing animal fossils found with it"]],
+ geo:[16.25, 17.5, 11],sv:0,
+ place:[],
+ then:{"t": "About 7 million years ago this desert looked completely different. Toumaï lived near the edge of a great lake, with patches of forest and grassland. Fossils found nearby include fish, crocodiles and early relatives of elephants and hippos."},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg/1920px-Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg", 4239, 3571, "Didier Descouens", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg", "A cast (exact copy) of the Toumaï skull"],
  hs:[[21, 22, "Heavy brow ridge", "A thick ridge of bone sits above the eyes, large like an ape's. Features like this are one reason scientists still debate exactly where Toumaï belongs."], [28, 72, "Small canine teeth", "Toumaï's canine teeth are small and worn down at the tip. They look more like human canines than the big, sharp canines of male chimpanzees."], [68, 30, "A small braincase", "The braincase held a brain about the size of a chimpanzee's. The skull was crushed in the ground, so scientists rebuilt its true shape on a computer."]],
  quiz:[["What does the nickname Toumaï mean?",["Hope of life","First walker","King of the desert"],0,"Toumaï means hope of life in the Goran language. It is a name given to babies born just before the dry season."],
@@ -200,6 +233,9 @@ const S=[
 {id:'laetoli',name:'Laetoli',short:'Laetoli, Tanzania',country:'Tanzania',age:'About 3.66 million years ago',ll:[35.2,-3.2],chip:[436,312],scene:'savanna',
  narr:"About 3.66 million years ago, a nearby volcano covered the land at Laetoli with soft ash. Rain made the ash wet, and early humans walked across it. More ash buried their footprints, and they hardened like cement. Mary Leakey's team uncovered the famous trail in 1978.",
  facts:[['Found','1978, Mary Leakey\'s team'],['Made by','Probably Australopithecus afarensis'],['Trail','About 27 m long, around 70 footprints'],['Ash from','Sadiman volcano, about 20 km away']],
+ geo:[-3.22, 35.19, 13],sv:0,
+ place:[],
+ then:{"t": "About 3.66 million years ago, Laetoli was a mix of grassland and woodland. A nearby volcano, Sadiman, puffed out fine ash. Rain turned the ash into a soft paste, and animals and early humans walked across it.", "img": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Museo_Nacional_de_Ciencias_Naturales_en_febrero_de_2021_55.jpg/1920px-Museo_Nacional_de_Ciencias_Naturales_en_febrero_de_2021_55.jpg", "https://commons.wikimedia.org/wiki/File:Museo_Nacional_de_Ciencias_Naturales_en_febrero_de_2021_55.jpg", "Emilio J. Rodríguez Posada", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "Museum diorama in Madrid showing Australopithecus afarensis, the species thought to have made the Laetoli footprints"]},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Laetoli_footprints_replica.jpg/1920px-Laetoli_footprints_replica.jpg", 2672, 1164, "Momotarou2012", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "https://commons.wikimedia.org/wiki/File:Laetoli_footprints_replica.jpg", "A replica of part of the trail, National Museum of Nature and Science, Tokyo"],
  hs:[[47, 30, "One footprint", "Look for the rounded heel and the place where the toes pressed down. The big toe was in line with the other toes, like ours, not sticking out to the side like an ape's."], [55, 80, "A walking trail", "The prints follow one after another. They are close together, which shows a short stride, so the walkers probably had short legs."], [82, 45, "Hardened ash", "This rough surface was once soft volcanic ash. Rain made it damp, it set hard like cement, and new ash falls buried and protected the prints."]],
  quiz:[["What preserved the Laetoli footprints?",["Wet volcanic ash that hardened","Mud at the bottom of a lake","Ice that froze over them"],0,"Damp ash from an eruption set hard, and later ash falls covered and protected the trail."],
@@ -207,6 +243,9 @@ const S=[
 {id:'turkana',name:'West Turkana',short:'West Turkana, Kenya',country:'Kenya',age:'About 3.3 million years ago (tools)',ll:[35.8,3.9],chip:[436,168],scene:'lake',
  narr:"On the western shore of Lake Turkana in Kenya, at a site called Lomekwi 3, scientists found the oldest stone tools known anywhere. They are about 3.3 million years old, older than the earliest known fossils of our own genus, Homo. Nearby, in 1984, Kenyan fossil hunter Kamoya Kimeu found Turkana Boy, a nearly complete skeleton about 1.5 million years old.",
  facts:[['Tools announced','2015, team of Sonia Harmand and Jason Lewis'],['Tool age','About 3.3 million years'],['Turkana Boy','Found 1984 by Kamoya Kimeu'],['His species','Homo erectus, about 1.5 to 1.6 million years old']],
+ geo:[3.8742, 35.7508, 13],sv:0,
+ place:[["https://upload.wikimedia.org/wikipedia/commons/8/84/Lake_turkana.jpg", "https://commons.wikimedia.org/wiki/File:Lake_turkana.jpg", "AdamPG", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "The dry shores of Lake Turkana, northern Kenya"], ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Kenya_1987_Lake_Turkana.jpg/1920px-Kenya_1987_Lake_Turkana.jpg", "https://commons.wikimedia.org/wiki/File:Kenya_1987_Lake_Turkana.jpg", "wfeiden", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0/", "Lake Turkana, the \"Jade Sea\""]],
+ then:{"t": "When the Lomekwi tools were made, about 3.3 million years ago, this area was wooded, with rivers and the lake nearby. By Turkana Boy's time, about 1.5 million years ago, more open grassland had spread across the region.", "img": ["https://upload.wikimedia.org/wikipedia/commons/2/2a/Turkana_Boy_-_Forensic_facial_reconstruction.jpg", "https://commons.wikimedia.org/wiki/File:Turkana_Boy_-_Forensic_facial_reconstruction.jpg", "Cicero Moraes", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "Scientific facial reconstruction of Turkana Boy, built from his skull"]},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Em_-_Homo_erectus%2C_Turkana_boy_-_1.jpg/1920px-Em_-_Homo_erectus%2C_Turkana_boy_-_1.jpg", 2639, 3958, "Emőke Dénes", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Em_-_Homo_erectus,_Turkana_boy_-_1.jpg", "A cast of Turkana Boy, Natural History Museum, London"],
  hs:[[48, 9, "The skull", "Turkana Boy's brain was about 880 cubic centimetres. That is bigger than in earlier species, but still smaller than ours."], [49, 44, "A narrow body", "His hips and chest are narrow and his body is tall and slim. A shape like this helps a body lose heat under the hot African sun."], [38, 66, "Long legs", "His legs are long compared with his arms, much like ours. Homo erectus was built for walking long distances."]],
  quiz:[["Why are the Lomekwi 3 tools so important?",["They are the oldest known stone tools","They are made of iron","They were found inside a cave"],0,"At about 3.3 million years old, they pushed back the start of tool-making by about 700,000 years."],
@@ -214,6 +253,9 @@ const S=[
 {id:'hadar',name:'Hadar',short:'Hadar (Lucy), Ethiopia',country:'Ethiopia',age:'About 3.2 million years ago',ll:[40.5,11.1],chip:[436,120],scene:'badlands',
  narr:"In the dry Afar region of Ethiopia, on 24 November 1974, Donald Johanson and Tom Gray spotted a small arm bone on a slope. It belonged to Lucy, a female Australopithecus afarensis who lived about 3.2 million years ago. In Ethiopia she is called Dinknesh, which means you are marvellous.",
  facts:[['Found','24 November 1974'],['Species','Australopithecus afarensis'],['Height','About 1.1 metres as an adult'],['Skeleton','About 40% complete']],
+ geo:[11.167, 40.633, 12],sv:0,
+ place:[],
+ then:{"t": "Today Hadar is hot, dry badlands. When Lucy lived, about 3.2 million years ago, the area had a river and lake with woodland, grassland and swampy edges, where animals came to drink.", "img": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Lucy_-_Australopithecus_afarensis_-_forensic_facial_approximation.jpg/1920px-Lucy_-_Australopithecus_afarensis_-_forensic_facial_approximation.jpg", "https://commons.wikimedia.org/wiki/File:Lucy_-_Australopithecus_afarensis_-_forensic_facial_approximation.jpg", "Cicero Moraes", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/", "Scientific facial approximation of Lucy, made from casts of her bones"]},
  img:["https://upload.wikimedia.org/wikipedia/commons/3/31/Lucy_blackbg.jpg", 1000, 2413, "120 (Wikimedia Commons user)", "CC BY 2.5", "https://creativecommons.org/licenses/by/2.5/", "https://commons.wikimedia.org/wiki/File:Lucy_blackbg.jpg", "A cast of Lucy's bones, laid out in place"],
  hs:[[52, 6, "Pieces of skull", "Only a few pieces of Lucy's skull were found. They show her brain was small, about the size of a chimpanzee's."], [61, 51, "The pelvis", "Her hip bones are short and wide, like ours. This shape helped her balance and walk upright on two legs."], [79, 63, "The thigh bone", "Her thigh bone is built for walking upright. Her long arm bones suggest she could still climb trees well."]],
  quiz:[["In which country was Lucy found?",["Ethiopia","Kenya","South Africa"],0,"Lucy was found at Hadar in the Afar region of Ethiopia."],
@@ -221,6 +263,9 @@ const S=[
 {id:'cradle',name:'Cradle of Humankind',short:'Cradle of Humankind, S. Africa',country:'South Africa',age:'About 2 million years ago (Mrs Ples)',ll:[27.7,-26],chip:[96,372],scene:'cave',
  narr:"About 50 kilometres north-west of Johannesburg lies the Cradle of Humankind, a land of limestone caves. UNESCO made it a World Heritage Site in 1999. In the Sterkfontein Caves, Robert Broom and John Robinson found the skull nicknamed Mrs Ples in 1947. Animals and early humans that fell into these caves were sealed in rock and preserved.",
  facts:[['World Heritage','1999'],['Famous finds','Mrs Ples (1947), Little Foot'],['Species','Australopithecus africanus'],['Where','Near Johannesburg, Gauteng']],
+ geo:[-26.0157, 27.7346, 16],sv:1,
+ place:[["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Sterkfontein_Caves_15.jpg/1920px-Sterkfontein_Caves_15.jpg", "https://commons.wikimedia.org/wiki/File:Sterkfontein_Caves_15.jpg", "Mike Peel", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "Entrance to the Sterkfontein Caves"], ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Sterkfontein_Caves_23.jpg/1920px-Sterkfontein_Caves_23.jpg", "https://commons.wikimedia.org/wiki/File:Sterkfontein_Caves_23.jpg", "Mike Peel", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "Inside the Sterkfontein Caves, where light falls through an opening"]],
+ then:{"t": "About 2 million years ago, this was a landscape of grassland and woodland over limestone hills. Openings in the ground led down into caves. Animals and early humans that fell or were dragged in were buried and slowly turned to stone."},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Mrs_Ples.jpg/1920px-Mrs_Ples.jpg", 3634, 2592, "José Braga and Didier Descouens", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Mrs_Ples.jpg", "The original Mrs Ples skull"],
  hs:[[32, 30, "Small braincase", "Mrs Ples had a small brain, roughly a third the size of ours. The cracks show where rock pressed on the skull for about 2 million years."], [78, 70, "A jutting face", "The jaws push forward from under the eyes. This face is more ape-like than ours."], [62, 82, "Missing teeth and jaw", "The skull was found without its upper teeth or lower jaw. Scientists compare it with other fossils from the same caves to fill in the picture."]],
  quiz:[["Why are so many fossils found in the Cradle of Humankind?",["Limestone caves trapped and protected bones","The area was always under the sea","Farmers buried them there"],0,"Bodies and bones fell or washed into the caves, where they were sealed in hardened sediment."],
@@ -228,6 +273,9 @@ const S=[
 {id:'olduvai',name:'Olduvai Gorge',short:'Olduvai Gorge, Tanzania',country:'Tanzania',age:'About 1.8 million years ago',ll:[35.35,-3],chip:[436,264],scene:'gorge',
  narr:"Olduvai Gorge is a deep valley in northern Tanzania, cut by a river through many layers of rock. Its oldest layer is about 2 million years old. For decades Louis and Mary Leakey found stone tools here. Then on 17 July 1959, Mary found the skull nicknamed Nutcracker Man, about 1.8 million years old.",
  facts:[['Big find','17 July 1959, Mary Leakey'],['Species','Paranthropus boisei'],['Nickname','Nutcracker Man'],['Tools','Oldowan choppers and flakes'],["Nickname means", "Huge teeth and strong jaws for chewing"]],
+ geo:[-2.9936, 35.3511, 14],sv:0,
+ place:[["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Oldupai_Gorge_monolith.jpg/1920px-Oldupai_Gorge_monolith.jpg", "https://commons.wikimedia.org/wiki/File:Oldupai_Gorge_monolith.jpg", "D. Gordon E. Robertson", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "The red rock tower in Olduvai Gorge, with its layers on show"]],
+ then:{"t": "About 1.8 million years ago there was no gorge here. A salty lake sat in a wide basin, ringed by marshes, grassland and trees, with volcanoes nearby. Early humans and many animals lived around its shores.", "img": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Paranthropus_boisei_facial_reconstruction_at_the_Smithsonian_National_Museum_of_Natural_History.jpg/1920px-Paranthropus_boisei_facial_reconstruction_at_the_Smithsonian_National_Museum_of_Natural_History.jpg", "https://commons.wikimedia.org/wiki/File:Paranthropus_boisei_facial_reconstruction_at_the_Smithsonian_National_Museum_of_Natural_History.jpg", "Ryan Schwark", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/", "Reconstruction of Paranthropus boisei (Nutcracker Man) by artist John Gurche, Smithsonian"]},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Olduvai_Gorge_or_Oldupai_Gorge.jpg/1920px-Olduvai_Gorge_or_Oldupai_Gorge.jpg", 7445, 3494, "Noel Feans", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/", "https://commons.wikimedia.org/wiki/File:Olduvai_Gorge_or_Oldupai_Gorge.jpg", "View of Olduvai Gorge, Tanzania"],
  hs:[[82, 76, "The Castle", "This red rock tower is a well-known landmark in the gorge. Its stripes are layers of old sediment and volcanic ash, and the lower layers are the older ones."], [32, 62, "The gorge floor", "A river cut this valley through the layers over a very long time, exposing fossils and stone tools that were once buried deep underground."], [58, 42, "An ancient lake basin", "About 2 million years ago a lake lay here. Early humans and animals lived around its shores, which is why so many fossils and tools are found."]],
  quiz:[["In a gorge like Olduvai, which rock layers are usually the oldest?",["The lowest layers","The highest layers","All layers are the same age"],0,"Layers build up over time, so the deepest ones were laid down first."],
@@ -235,6 +283,9 @@ const S=[
 {id:'olorgesailie',name:'Olorgesailie',short:'Olorgesailie, Kenya',country:'Kenya',age:'1.2 million to 320,000 years ago',ll:[36.4,-1.6],chip:[436,216],scene:'basin',
  narr:"Olorgesailie, south-west of Nairobi, holds a record of early human life going back about 1.2 million years. For hundreds of thousands of years, people here made big stone handaxes. Then, by about 320,000 years ago, they switched to smaller, sharper tools. Some were made of obsidian carried from far away, a sign that groups travelled or traded.",
  facts:[['Oldest evidence','About 1.2 million years ago'],['Early tools','Large Acheulean handaxes'],['Big change','About 320,000 years ago'],['Researchers','National Museums of Kenya and the Smithsonian']],
+ geo:[-1.5779, 36.4462, 15],sv:0,
+ place:[["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Olorgesailie_002.jpg/1920px-Olorgesailie_002.jpg", "https://commons.wikimedia.org/wiki/File:Olorgesailie_002.jpg", "Jeffmugendi", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "The Olorgesailie basin, protected by the National Museums of Kenya"], ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Olorgesailiesite1993%282%29.jpg/1920px-Olorgesailiesite1993%282%29.jpg", "https://commons.wikimedia.org/wiki/File:Olorgesailiesite1993(2).jpg", "Rossignol Benoît", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "Walkway around a spot where handaxes still lie where they were found"]],
+ then:{"t": "For long stretches, a lake filled this basin, with rivers and grassland around it. Huge grazing animals, including an extinct kind of elephant and zebra relatives, lived here. As the climate swung between wet and dry, many of them died out."},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Olorgesailie_Handaxes.jpg/1280px-Olorgesailie_Handaxes.jpg", 1728, 2592, "Jonathan Chen", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Olorgesailie_Handaxes.jpg", "Olorgesailie handaxes on display at the Smithsonian"],
  hs:[[78, 30, "A large handaxe", "Teardrop-shaped and sharp around the edge. One handaxe could chop, cut and scrape, a bit like an early Swiss army knife."], [35, 46, "Different sizes", "Some handaxes are big and some are small. These were made from several kinds of local rock."], [73, 86, "Flake scars", "The dents on each face are scars where flakes were knocked off with another stone, shaping the tool step by step."]],
  quiz:[["What shows that people at Olorgesailie travelled or traded?",["Obsidian that is not found locally","Handaxes made of local rock","Animal footprints"],0,"Obsidian had to come from distant sources, so people moved it across the land."],
@@ -242,6 +293,9 @@ const S=[
 {id:'irhoud',name:'Jebel Irhoud',short:'Jebel Irhoud, Morocco',country:'Morocco',age:'About 300,000 years ago',ll:[-8.9,31.9],chip:[4,64],scene:'hill',
  narr:"Jebel Irhoud is a rocky hill near Marrakesh in Morocco. Miners found human fossils here in 1961. In 2017, scientists announced that new fossils and stone tools from the site are about 300,000 years old. That makes them the oldest known fossils of our own species, Homo sapiens.",
  facts:[['First fossils','1961'],['Announced','2017'],['Species','Early Homo sapiens'],['Age','About 300,000 years'],["Dated by", "Measuring heat damage in burnt flint tools"]],
+ geo:[31.855, -8.8725, 15],sv:0,
+ place:[],
+ then:{"t": "About 300,000 years ago, North Africa was greener than today and the Sahara could be crossed. The people of Jebel Irhoud hunted gazelles and other grassland animals and made fires in a cave that has since been quarried away.", "img": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Homo_sapiens_sapiens_%28Fundort_Jebel_Irhoud_Marokko%29.jpg/1920px-Homo_sapiens_sapiens_%28Fundort_Jebel_Irhoud_Marokko%29.jpg", "https://commons.wikimedia.org/wiki/File:Homo_sapiens_sapiens_(Fundort_Jebel_Irhoud_Marokko).jpg", "Neanderthal Museum, Mettmann", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", "Life-size reconstruction of an early Homo sapiens from Jebel Irhoud, Neanderthal Museum, Germany"]},
  img:["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Jebel_Irhoud_1._Homo_Sapiens.jpg/1920px-Jebel_Irhoud_1._Homo_Sapiens.jpg", 2048, 1360, "Ryan Somma", "CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0/", "https://commons.wikimedia.org/wiki/File:Jebel_Irhoud_1._Homo_Sapiens.jpg", "A cast of the Jebel Irhoud 1 skull, Smithsonian"],
  hs:[[57, 62, "A modern-looking face", "The face is short and tucked under the braincase, much like ours. This is a big reason scientists place these people in our own species."], [50, 33, "Brow ridge", "The ridge above the eyes is heavier than in people today, a feature kept from older ancestors."], [50, 10, "A longer braincase", "Seen from the side, the braincase is long and low, not round like ours. The shape of the brain was still changing."]],
  quiz:[["What makes Jebel Irhoud famous?",["The oldest known Homo sapiens fossils","The oldest known footprints","The oldest known drawing"],0,"Its fossils, about 300,000 years old, are the oldest known members of our species."],
@@ -249,6 +303,9 @@ const S=[
 {id:'blombos',name:'Blombos Cave',short:'Blombos Cave, S. Africa',country:'South Africa',age:'About 73,000 years ago',ll:[21.2,-34.4],chip:[100,414],scene:'seacave',
  narr:"Blombos Cave sits in a cliff above the Indian Ocean, about 300 kilometres east of Cape Town. Early Homo sapiens stopped here to rest and gather food. In 2018, scientists described a small stone flake with red lines drawn on it with an ochre crayon about 73,000 years ago. It is the oldest known drawing in the world.",
  facts:[['Drawing age','About 73,000 years'],['Announced','2018'],['Made with','A red ochre crayon'],['Led by','Christopher Henshilwood']],
+ geo:[-34.4144, 21.2225, 16],sv:0,
+ place:[["https://upload.wikimedia.org/wikipedia/commons/f/f9/Blombos.jpg", "https://commons.wikimedia.org/wiki/File:Blombos.jpg", "Vincent Mourre / Inrap", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/", "The cliff with Blombos Cave, above the Indian Ocean"], ["https://upload.wikimedia.org/wikipedia/commons/9/99/Blombos_Cave_-_deposit_layers.jpg", "https://commons.wikimedia.org/wiki/File:Blombos_Cave_-_deposit_layers.jpg", "Kari Janne Stenersen", "CC BY-SA 2.5", "https://creativecommons.org/licenses/by-sa/2.5/", "Layers dug inside the cave; each one holds a different visit"]],
+ then:{"t": "Around 75,000 years ago, small groups of Homo sapiens camped in this cave now and then. They ate shellfish, fish and even seals, made fine stone points, wore shell beads and drew with ochre. Then sand dunes sealed the cave for thousands of years."},
  img:["https://upload.wikimedia.org/wikipedia/commons/4/46/BBC-shell-beads.jpg", 720, 616, "Chris Henshilwood and Francesco d'Errico", "CC BY 2.5", "https://creativecommons.org/licenses/by/2.5/", "https://commons.wikimedia.org/wiki/File:BBC-shell-beads.jpg", "Shell beads from Blombos Cave"],
  hs:[[40, 30, "A hole for a string", "Each tiny sea-snail shell has a hole. The shells were strung together and worn, like a necklace, about 75,000 years ago."], [12, 45, "Under the microscope", "Close-ups show smooth, worn edges around the holes, made by rubbing against a cord. That tells scientists the beads were really worn."], [74, 74, "Symbols", "Jewellery says something about who a person is or which group they belong to. Beads like these, and the ochre drawing, are early signs of symbolic thinking."]],
  quiz:[["What was the Blombos drawing made with?",["An ochre crayon","Charcoal from a fire","Paint made from flowers"],0,"Microscope and chemical tests showed the lines were drawn with a pointed piece of red ochre."],
@@ -335,12 +392,21 @@ const AF=[[-5.8,35.8],[3,36.8],[11,37.1],[10.1,33.9],[13.2,32.9],[19,30.3],[20,3
 const MG=[[49.3,-12],[50.4,-15.5],[49.5,-17],[47.5,-24.5],[45.2,-25.5],[43.7,-23],[44.3,-20],[44,-17],[46.3,-15.8],[48,-13.5]];
 const PX=([lo,la])=>[(lo+20)*6,(38-la)*6];
 function africaPath(k=1,dx=0,dy=0){const f=a=>'M'+a.map(p=>{const[x,y]=PX(p);return (x*k+dx).toFixed(1)+' '+(y*k+dy).toFixed(1)}).join('L')+'Z';return f(AF)+f(MG)}
+let lmap=null,mks={};
+function popHTML(s,i){return `<div class="pop"><img src="${esc((s.place[0]||[s.img[0]])[0])}" alt="" loading="lazy"><b>${i+1}. ${esc(s.name)}</b><span>${esc(s.country)} · ${esc(s.age)}</span><button class="btn" data-go="${s.id}">Explore this site</button></div>`}
 function drawMap(){
- const lbl=(s,i)=>{const[x,y]=PX(s.ll),t=`${i+1}. ${s.short.split(',')[0]}${done(s.id)?' ✓':''}`,w=Math.round(t.length*7.2+26),cx=Math.min(s.chip[0],556-w),cy=s.chip[1],ax=cx<x?cx+w:cx,ay=cy+13;
-  return `<path class="lead" d="M${x} ${y}L${ax} ${ay}"/><g class="chip${done(s.id)?' done':''}" data-go="${s.id}" tabindex="0" role="link" aria-label="${esc(s.name)}, ${esc(s.country)}"><rect x="${cx}" y="${cy}" width="${w}" height="26" rx="13"/><text x="${cx+13}" y="${cy+17}">${esc(t)}</text></g>`};
- const pins=S.map(s=>{const[x,y]=PX(s.ll);return `<circle class="pulse" cx="${x}" cy="${y}" r="5" fill="#ffd166" opacity=".6"/><circle class="pin" cx="${x}" cy="${y}" r="4.5"/>`}).join('');
- $('map').innerHTML=`<path d="${africaPath()}" fill="#d9813f" stroke="#f2b37a" stroke-width="1.5"/><path d="M335 200l8 40-10 30" stroke="#b4561c" stroke-width="2" stroke-dasharray="5 4" fill="none" opacity=".8"/><text x="250" y="258" fill="#7a3a12" font-size="10" font-family="Lexend" font-weight="600">Great Rift Valley</text>${S.map(lbl).join('')}${pins}`;
+ $('chips').innerHTML=S.map((s,i)=>`<button class="${done(s.id)?'done':''}" data-fly="${i}">${i+1}. ${esc(s.short.split(',')[0])}</button>`).join('');
+ if(!window.L){$('map').innerHTML='<p style="padding:20px;color:#fff">The satellite map could not load. Use the site buttons below the map.</p>';return}
+ if(!lmap){
+  lmap=L.map('map',{minZoom:2,maxZoom:8,maxBounds:[[-60,-60],[60,95]],zoomSnap:.5,worldCopyJump:false}).fitBounds([[-35,-18],[37,51]]);
+  L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg',{maxNativeZoom:8,maxZoom:8,bounds:[[-85,-180],[85,180]],attribution:'Imagery: NASA Blue Marble, <a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>'}).addTo(lmap);
+  S.forEach((s,i)=>{const m=L.marker([s.geo[0],s.geo[1]],{title:s.name,riseOnHover:true,icon:L.divIcon({className:'',html:`<div class="mk" id="mk${i}">${i+1}</div>`,iconSize:[32,32],iconAnchor:[16,16]})}).addTo(lmap);
+   m.bindPopup(()=>popHTML(s,i),{maxWidth:260});m.on('click',()=>{if(lmap.getZoom()<6)lmap.flyTo(m.getLatLng(),6,{duration:1.2})});mks[i]=m});
+ }
+ S.forEach((s,i)=>{const e=document.getElementById('mk'+i);if(e)e.classList.toggle('done',done(s.id))});
+ setTimeout(()=>lmap.invalidateSize(),50);
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fly]');if(!b||!lmap)return;ctx();const m=mks[+b.dataset.fly];$('map').scrollIntoView({behavior:'smooth',block:'center'});lmap.flyTo(m.getLatLng(),6.5,{duration:1.4});lmap.once('moveend',()=>m.openPopup())});
 
 /* ---------------- HOME ---------------- */
 function drawHome(){
@@ -363,12 +429,28 @@ function openSite(id){
  ph.innerHTML=`<span class="load">Loading photo…</span><img src="${esc(src)}" alt="${esc(what)}" decoding="async" onload="this.previousElementSibling.remove()">`+s.hs.map(([x,y,t],j)=>`<button class="hs${p.c[j]?' got':''}" style="left:${x}%;top:${y}%" data-h="${j}" aria-label="Clue ${j+1}: ${esc(t)}">${p.c[j]?'✓':j+1}</button>`).join('');
  $('credit').innerHTML=`${esc(what)}. Photo: ${esc(by)}, <a href="${esc(lu)}" target="_blank" rel="noopener">${esc(lic)}</a>, via <a href="${esc(pg)}" target="_blank" rel="noopener">Wikimedia Commons</a>.`;
  $('siteGuide').innerHTML=guideHTML(s.narr,'narr');
+ showVisit(s.place.length?'photos':'sat');
  $('facts').innerHTML=s.facts.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
  $('clue').className='clue empty';$('clue').innerHTML='<p>Find a clue in the picture and its story will appear here.</p>';
  $('prevS').style.visibility=i?'visible':'hidden';
  $('nextS').textContent=i<S.length-1?'Next site':'Back to the map';
  updFound();drawQuiz();window.scrollTo(0,0);
 }
+const cred=(f)=>`${esc(f[5])}. Photo: ${esc(f[2])}, <a href="${esc(f[4])}" target="_blank" rel="noopener">${esc(f[3])}</a>, via <a href="${esc(f[1])}" target="_blank" rel="noopener">Wikimedia Commons</a>.`;
+function showVisit(v){
+ const s=cur,[la,lo,z]=s.geo;
+ document.querySelectorAll('#vtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ const gm=`https://www.google.com/maps/@?api=1&map_action=map&center=${la},${lo}&zoom=${z}&basemap=satellite`;
+ let h='';
+ if(v==='photos')h=s.place.length?`<div class="gal">${s.place.map(f=>`<figure><img src="${esc(f[0])}" alt="${esc(f[5])}" loading="lazy"><figcaption><b>${esc(f[5])}.</b> Photo: ${esc(f[2])}, <a href="${esc(f[4])}" target="_blank" rel="noopener">${esc(f[3])}</a>, via <a href="${esc(f[1])}" target="_blank" rel="noopener">Wikimedia Commons</a>.</figcaption></figure>`).join('')}</div>${s.place.length>1?'<p class="vnote">Swipe sideways for more photos.</p>':''}`
+  :`<div class="vempty">${esc(s.name)} is a remote site, and there are no free-to-use photos of it yet. Open the <b>Satellite view</b> to see the real landscape from above.<br><button class="btn" data-vt="sat">Show satellite view</button></div>`;
+ if(v==='sat')h=`<iframe class="vframe" loading="lazy" title="Satellite view of ${esc(s.name)}" src="https://maps.google.com/maps?q=${la},${lo}&t=k&z=${z}&output=embed"></iframe><p class="vnote">Live satellite view from Google Maps. Drag to look around and use + and – to zoom. <a href="${gm}" target="_blank" rel="noopener">Open in Google Maps</a></p>`;
+ if(v==='sv')h=s.sv?`<iframe class="vframe" loading="lazy" allowfullscreen title="Street View at ${esc(s.name)}" src="https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d${la}!2d${lo}!4f-0!5f1"></iframe><p class="vnote">Google Street View. Drag to look all around you, as if you were standing there.</p>`
+  :`<div class="vempty">Google has no Street View at ${esc(s.name)} yet, because it is a remote dig site. Google Maps can look for the nearest panorama, but there may be none close by.<br><a class="btn" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">Look for Street View in Google Maps</a> <button class="btn alt" data-vt="sat" style="margin-left:6px">Satellite view instead</button></div>`;
+ if(v==='then'){const t=s.then,f=t.img;h=`<div class="then${f?' has':''}"><div><span class="tag">About ${esc(s.age.replace(/^About /,'').toLowerCase())}</span><p class="big">${esc(t.t)}</p>${f?'':'<p class="vnote">No scientific reconstruction of this place is freely available, so this description is based on the fossils and rocks found there.</p>'}</div>${f?`<figure style="margin:0"><img class="thenimg" src="${esc(f[0])}" alt="${esc(f[5])}" loading="lazy"><figcaption><b>Reconstruction.</b> ${cred(f)}</figcaption></figure>`:''}</div>`}
+ $('vpanel').innerHTML=h;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#vtabs [data-v],[data-vt]');if(!b||!cur)return;showVisit(b.dataset.v||b.dataset.vt)});
 function updFound(){const p=st(cur.id);$('foundN').textContent=p.c.filter(Boolean).length}
 function showClue(j){
  const s=cur,p=st(s.id),[,,t,d]=s.hs[j],g=$('ph').querySelector(`[data-h="${j}"]`);

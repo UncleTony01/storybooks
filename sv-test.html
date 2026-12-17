@@ -1,7 +1,0 @@
-<!DOCTYPE html><html><body style="margin:0;font:11px sans-serif">
-<script>
-const C={olduvai:[-2.9936,35.3511],olorge:[-1.5779,36.4462],blombos:[-34.4144,21.2225],laetoli:[-3.22,35.19],irhoud:[31.855,-8.8725]};
-const off=[[0,0],[.004,0],[-.004,0],[0,.004],[0,-.004],[.008,.008]];
-let h='';for(const[n,[a,b]] of Object.entries(C)){off.forEach(([x,y],i)=>{const A=(a+x).toFixed(4),B=(b+y).toFixed(4);h+=`<div style="display:inline-block;margin:1px">${n} ${A},${B}<br><iframe width="196" height="120" src="https://www.google.com/maps/embed?origin=mfe&pb=!6m6!1m5!2m2!1d${A}!2d${B}!4f-0!5f1"></iframe></div>`})}
-document.write(h);
-</script></body></html>
