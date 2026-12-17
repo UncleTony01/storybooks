@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Footprints of Our Ancestors</title>
+<meta name="claude:search" content="An interactive learning expedition to nine prehistoric and human-origins sites across Africa for junior school learners. Learners tap sites on a map of Africa, explore illustrated dig scenes by tapping hidden clues such as skulls, footprints and stone tools, listen to a guide read each page aloud, and answer quiz questions to earn passport stamps. Educational explorer game, virtual field trip, fossil hunt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--soft:light-dark(#eef3f2,#211914);--ink:light-dark(#21160f,#f3ece4);--mute:light-dark(#5c4d42,#c4b5a8);--earth:#d9813f;--deep:#2a1b12;--jade:#13a89e;--line:light-dark(#d8dedd,#3a2d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--jade);outline-offset:3px}
+.w{border-radius:5px;transition:background .12s}.w.on{background:#ffd166;color:#21160f}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;font-weight:600;background:var(--jade);color:#fff;display:inline-flex;align-items:center;gap:8px}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn svg{width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--deep);color:#f6ede4}
+.topbar b{font-weight:800;flex:1;font-size:15px}
+.topbar .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.topbar .pill[aria-pressed=false]{opacity:.55}
+</style>
+<div class="topbar"><b>Footprints of Our Ancestors</b><span class="pill" id="stampCount">0 / 9 stamps</span><button class="pill" id="snd" aria-pressed="true">Sounds</button></div>
+
+<style>
+#home .hero{background:var(--deep);color:#f6ede4;padding:22px 16px 26px}
+.hero-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center}
+@media(min-width:900px){.hero-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:800;color:#fff}
+.hero h1 span{color:var(--earth)}
+.hero .lede{font-size:17px;max-width:60ch;margin:10px 0 16px;color:#e6d8ca}
+.guide{display:flex;gap:12px;align-items:flex-start}
+.guide svg.av{width:64px;height:64px;flex:none}
+.bubble{position:relative;background:#fff;color:#21160f;border-radius:18px;padding:12px 14px;font-size:16px;flex:1}
+.bubble::before{content:"";position:absolute;left:-9px;top:20px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .who{display:block;font-weight:800;color:#b4561c;font-size:13px;margin-bottom:2px}
+.bubble .btn{margin-top:10px;min-height:40px;padding:8px 14px;font-size:14px}
+.mapwrap{position:relative}
+#map{width:100%;height:auto;display:block}
+#map .chip{cursor:pointer}
+#map .chip rect{fill:#fff;stroke:var(--earth);stroke-width:2}
+#map .chip text{font:600 12px Lexend,sans-serif;fill:#21160f}
+#map .chip.done rect{fill:var(--jade);stroke:var(--jade)}
+#map .chip.done text{fill:#fff}
+#map .chip:hover rect,#map .chip:focus-visible rect{stroke:var(--jade);stroke-width:3}
+#map .pin{fill:#ffd166;stroke:var(--deep);stroke-width:1.5}
+#map .lead{stroke:#ffd166;stroke-width:1.3;stroke-dasharray:3 3;fill:none}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.35}}
+.maphint{font-size:14px;color:#e6d8ca;margin:6px 0 0;text-align:center}
+</style>
+<main id="home">
+ <section class="hero">
+  <div class="hero-in">
+   <div>
+    <h1>Footprints of Our <span>Ancestors</span></h1>
+    <p class="lede">An expedition to nine prehistoric sites across Africa, the continent where the human story began. Explore each dig site, find the clues, answer the quiz and collect a passport stamp.</p>
+    <div class="guide" id="introGuide"></div>
+   </div>
+   <div class="mapwrap"><svg id="map" viewBox="0 0 560 450" role="img" aria-label="Map of Africa with nine prehistoric sites"></svg><p class="maphint">Tap a site name on the map, or use the bigger timeline cards below.</p></div>
+  </div>
+ </section>
+
+<style>
+.band{max-width:1240px;margin:0 auto;padding:28px 16px}
+.band h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin-bottom:4px}
+.band .sub{color:var(--mute);margin:0 0 16px}
+.tl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.tl .card{scroll-snap-align:start;flex:0 0 230px;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;position:relative}
+.tl .card:hover{border-color:var(--jade)}
+.tl .num{width:34px;height:34px;border-radius:50%;background:var(--earth);color:#fff;font-weight:800;display:grid;place-items:center}
+.tl .age{font-weight:800;color:#b4561c;font-size:15px}
+:root[data-theme=dark] .tl .age{color:var(--earth)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tl .age{color:var(--earth)}}
+.tl .nm{font-weight:600;font-size:17px}
+.tl .ct{color:var(--mute);font-size:14px}
+.tl .st{position:absolute;top:12px;right:12px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--jade);color:#fff}
+.arrow{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-bottom:6px}
+.arrow i{flex:1;height:3px;background:linear-gradient(90deg,var(--earth),var(--jade));border-radius:2px}
+.done-banner{display:none;background:var(--jade);color:#fff;border-radius:20px;padding:18px 20px;margin-top:10px}
+.done-banner.show{display:block}
+.done-banner h3{font-size:24px;font-weight:800}
+.resetrow{margin-top:14px}
+</style>
+ <section class="band">
+  <h2>Timeline of the sites</h2>
+  <p class="sub">From the oldest find to the youngest. Swipe sideways to see them all.</p>
+  <div class="arrow"><span>7 million years ago</span><i></i><span>73,000 years ago</span></div>
+  <div class="tl" id="tl"></div>
+  <div class="done-banner" id="doneBanner"></div>
+  <div class="resetrow"><button class="btn alt" id="reset">Reset my progress</button></div>
+ </section>
+</main>
+
+<style>
+#site{display:none}
+#site.show{display:block}
+.shead{background:var(--earth);color:#21160f;padding:14px 16px}
+.shead-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shead h2{font-size:clamp(26px,5vw,40px);font-weight:800;flex:1 1 240px}
+.shead .meta{font-weight:600;font-size:15px;display:block;margin-top:4px}
+.shead .btn{background:var(--deep);color:#fff}
+.sgrid{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.scenebox{position:sticky;top:70px}}
+.scenebox{border-radius:20px;overflow:hidden;background:var(--deep);position:relative}
+#scn{width:100%;height:auto;display:block}
+.hs{cursor:pointer}
+.hs .ring{fill:rgba(255,209,102,.18);stroke:#ffd166;stroke-width:3}
+.hs:not(.got) .ring{animation:ring 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{50%{transform:scale(1.18);stroke-opacity:.4}}
+.hs.got .ring{fill:rgba(19,168,158,.18);stroke:var(--jade)}
+.hs .tick{display:none}.hs.got .tick{display:block}
+.hs.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.15)}}
+.hs{transform-box:fill-box;transform-origin:center}
+.scenebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;color:#f6ede4;font-size:14px;flex-wrap:wrap}
+.scenebar b{color:#ffd166}
+.clue{background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.clue h3{font-size:19px;font-weight:800;color:var(--jade);margin-bottom:4px}
+.clue p{margin:0}
+.clue.empty{color:var(--mute)}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0}
+.facts div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-weight:600}
+.side{display:flex;flex-direction:column;gap:16px}
+.side .guide .bubble{border:2px solid var(--line)}
+.side .guide .bubble::before{border-right-color:var(--line)}
+</style>
+<main id="site" aria-live="polite">
+ <header class="shead"><div class="shead-in">
+  <button class="btn" id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Map</button>
+  <h2 id="sName"></h2>
+ </div></header>
+ <div class="sgrid">
+  <div class="scenebox"><svg id="scn" viewBox="0 0 400 250" aria-label="Dig site scene"></svg>
+   <div class="scenebar"><span>Tap the glowing circles to find the clues</span><span><b id="foundN">0</b> of 3 clues found</span></div></div>
+  <div class="side">
+   <div class="guide" id="siteGuide"></div>
+   <div class="clue empty" id="clue"><p>Find a clue in the picture and its story will appear here.</p></div>
+   <dl class="facts" id="facts"></dl>
+
+<style>
+.quiz{border:3px solid var(--earth);border-radius:20px;padding:16px}
+.quiz h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.quiz.locked{border-style:dashed;color:var(--mute)}
+.q{margin-top:14px}
+.q p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--jade)}
+.opt.right{background:var(--jade);border-color:var(--jade);color:#fff}
+.opt.wrong{background:#c0392b;border-color:#c0392b;color:#fff}
+.opt:disabled{cursor:default}
+.ex{margin:8px 0 0;font-size:15px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.stamp{display:none;align-items:center;gap:14px;margin-top:16px;padding:12px;border-radius:16px;background:var(--soft)}
+.stamp.show{display:flex}
+.stamp svg{width:84px;height:84px;flex:none;animation:stampin .5s cubic-bezier(.3,1.6,.6,1)}
+@keyframes stampin{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+</style>
+   <div class="quiz locked" id="quiz"></div>
+   <div class="navrow"><button class="btn alt" id="prevS">Previous site</button><button class="btn" id="nextS">Next site</button></div>
+  </div>
+ </div>
+</main>
+
+<style>
+footer{background:var(--deep);color:#cdbcae;font-size:14px;padding:18px 16px;text-align:center}
+footer a{color:#ffd166}
+</style>
+<footer>Made for Star Sheikh Academy learners. Facts checked against museum and research sources (Smithsonian Human Origins, Max Planck, National Museums of Kenya partners, Nature). <a href="../">More stories</a></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words=t=>{let i=0;return t.split(' ').map(w=>{const s=`<span class="w" data-c="${i}">${esc(w)}</span>`;i+=w.length+1;return s}).join(' ')};
+
+/* ---------------- SITE DATA ---------------- */
+const S=[
+{id:'toumai',name:'Toros-Menalla',short:'Toumaï, Chad',country:'Chad',age:'About 7 million years ago',ll:[18,16.5],chip:[170,84],scene:'desert',
+ narr:"Welcome to the Djurab Desert in northern Chad. In 2001, a team led by Michel Brunet found a nearly complete skull here. They nicknamed it Toumaï, which means hope of life in the local Goran language. At about 7 million years old, it is one of the oldest possible members of the human family.",
+ facts:[['Found','2001, French–Chadian team'],['Species','Sahelanthropus tchadensis'],['Nickname','Toumaï, "hope of life"'],['Big idea','Lived near the time the human and chimpanzee lines split']],
+ hs:[['skull',205,190,1.5,"Toumaï's skull","The skull has a small brain, about the size of a chimpanzee's, but small canine teeth like later members of the human family."],
+     ['magnifier',300,150,1.2,'The hole for the spinal cord',"The opening where the spinal cord leaves the skull sits quite far forward. Some scientists think this means Toumaï walked upright. Others still debate it."],
+     ['bones',95,205,1.1,'Animal fossils',"There was no volcanic ash here to date the rocks. So scientists dated the site by comparing its animal fossils with the same animals dated at other sites."]],
+ quiz:[["What does the nickname Toumaï mean?",["Hope of life","First walker","King of the desert"],0,"Toumaï means hope of life in the Goran language. It is a name given to babies born just before the dry season."],
+       ["How did scientists work out Toumaï's age?",["By comparing animal fossils found with it","By counting tree rings","By testing volcanic ash at the site"],0,"There was no volcanic ash at Toros-Menalla, so the animal fossils found with Toumaï were matched to the same animals dated elsewhere."]]},
+{id:'laetoli',name:'Laetoli',short:'Laetoli, Tanzania',country:'Tanzania',age:'About 3.66 million years ago',ll:[35.2,-3.2],chip:[436,312],scene:'savanna',
+ narr:"About 3.66 million years ago, a nearby volcano covered the land at Laetoli with soft ash. Rain made the ash wet, and early humans walked across it. More ash buried their footprints, and they hardened like cement. Mary Leakey's team uncovered the famous trail in 1978.",
+ facts:[['Found','1978, Mary Leakey\'s team'],['Made by','Probably Australopithecus afarensis'],['Trail','About 27 m long, around 70 footprints'],['Ash from','Sadiman volcano, about 20 km away']],
+ hs:[['footprints',170,200,1.3,'The footprint trail',"Around 70 human-like footprints stretch for about 27 metres. They are the oldest known footprints of early humans walking on two legs."],
+     ['volcano',320,95,1,'Sadiman volcano',"The ash that saved the prints came from a volcano about 20 kilometres away. Layers of volcanic ash can be dated, and that tells us how old the footprints are."],
+     ['birdtracks',300,210,1.2,'Animal tracks',"Thousands of animal tracks are also preserved in the ash, from tiny birds to ancient relatives of elephants and rhinos."]],
+ quiz:[["What preserved the Laetoli footprints?",["Wet volcanic ash that hardened","Mud at the bottom of a lake","Ice that froze over them"],0,"Damp ash from an eruption set hard, and later ash falls covered and protected the trail."],
+       ["What do the Laetoli footprints show?",["Early humans walked upright on two feet","Early humans could swim","Early humans rode animals"],0,"The big toe lines up with the other toes, just like ours. The walkers were upright and bipedal."]]},
+{id:'turkana',name:'West Turkana',short:'West Turkana, Kenya',country:'Kenya',age:'About 3.3 million years ago (tools)',ll:[35.8,3.9],chip:[436,168],scene:'lake',
+ narr:"On the western shore of Lake Turkana in Kenya, at a site called Lomekwi 3, scientists found the oldest stone tools known anywhere. They are about 3.3 million years old, older than the earliest known fossils of our own genus, Homo. Nearby, in 1984, Kenyan fossil hunter Kamoya Kimeu found Turkana Boy, a nearly complete skeleton about 1.5 million years old.",
+ facts:[['Tools announced','2015, team of Sonia Harmand and Jason Lewis'],['Tool age','About 3.3 million years'],['Turkana Boy','Found 1984 by Kamoya Kimeu'],['His species','Homo erectus, about 1.5 to 1.6 million years old']],
+ hs:[['tools',110,200,1.3,'The Lomekwi tools',"Big stone cores, sharp flakes and heavy anvils. Someone struck stones together to break off pieces. These tools are about 700,000 years older than the next oldest known tools."],
+     ['skeleton',265,205,1.2,'Turkana Boy',"One of the most complete early human skeletons ever found. He was a young Homo erectus, probably between about 8 and 11 years old, with long legs made for walking."],
+     ['layers',345,120,1,'Layers of volcanic ash',"The tools lay between two layers of volcanic ash. Dating those ash layers showed the tools are about 3.3 million years old."]],
+ quiz:[["Why are the Lomekwi 3 tools so important?",["They are the oldest known stone tools","They are made of iron","They were found inside a cave"],0,"At about 3.3 million years old, they pushed back the start of tool-making by about 700,000 years."],
+       ["Who found Turkana Boy in 1984?",["Kamoya Kimeu","Donald Johanson","Robert Broom"],0,"Kamoya Kimeu, a Kenyan fossil hunter from Makueni County, spotted part of the skull by the Nariokotome riverbed."]]},
+{id:'hadar',name:'Hadar',short:'Hadar (Lucy), Ethiopia',country:'Ethiopia',age:'About 3.2 million years ago',ll:[40.5,11.1],chip:[436,120],scene:'badlands',
+ narr:"In the dry Afar region of Ethiopia, on 24 November 1974, Donald Johanson and Tom Gray spotted a small arm bone on a slope. It belonged to Lucy, a female Australopithecus afarensis who lived about 3.2 million years ago. In Ethiopia she is called Dinknesh, which means you are marvellous.",
+ facts:[['Found','24 November 1974'],['Species','Australopithecus afarensis'],['Height','About 1.1 metres as an adult'],['Skeleton','About 40% complete']],
+ hs:[['skeleton',150,205,1.3,"Lucy's skeleton","Hundreds of bone pieces were found, making up about 40% of one skeleton. That was extremely rare for a fossil so old."],
+     ['knee',290,190,1.2,'Hip and leg bones',"Her hip and leg bones show she walked upright on two legs. Her long, strong arms and curved fingers suggest she could still climb trees."],
+     ['tent',330,110,1,'How Lucy got her name',"The team named her after a Beatles song, Lucy in the Sky with Diamonds, which was playing at camp the night she was found."]],
+ quiz:[["In which country was Lucy found?",["Ethiopia","Kenya","South Africa"],0,"Lucy was found at Hadar in the Afar region of Ethiopia."],
+       ["What does Lucy's skeleton tell us?",["She walked upright but could also climb","She cooked her food over fire","She was taller than adults today"],0,"Her legs and hip show upright walking. Her arms show she could still climb."]]},
+{id:'cradle',name:'Cradle of Humankind',short:'Cradle of Humankind, S. Africa',country:'South Africa',age:'About 2 million years ago (Mrs Ples)',ll:[27.7,-26],chip:[96,372],scene:'cave',
+ narr:"About 50 kilometres north-west of Johannesburg lies the Cradle of Humankind, a land of limestone caves. UNESCO made it a World Heritage Site in 1999. In the Sterkfontein Caves, Robert Broom and John Robinson found the skull nicknamed Mrs Ples in 1947. Animals and early humans that fell into these caves were sealed in rock and preserved.",
+ facts:[['World Heritage','1999'],['Famous finds','Mrs Ples (1947), Little Foot'],['Species','Australopithecus africanus'],['Where','Near Johannesburg, Gauteng']],
+ hs:[['skull',120,180,1.5,'Mrs Ples',"An almost complete skull of Australopithecus africanus, about 2 million years old. It is one of South Africa's most famous fossils."],
+     ['foot',250,205,1.2,'Little Foot',"In 1994, Ron Clarke noticed four foot bones in a box of animal bones. His team later found an almost complete skeleton in the cave rock. Scientists still debate exactly how old it is."],
+     ['caveopen',300,70,1,'The cave opening',"Bones that fell through openings like this one were buried and slowly turned to stone. Caves protect fossils, which is why so many are found here."]],
+ quiz:[["Why are so many fossils found in the Cradle of Humankind?",["Limestone caves trapped and protected bones","The area was always under the sea","Farmers buried them there"],0,"Bodies and bones fell or washed into the caves, where they were sealed in hardened sediment."],
+       ["Who found Mrs Ples in 1947?",["Robert Broom and John Robinson","Mary Leakey","Kamoya Kimeu"],0,"Robert Broom and his assistant John Robinson found Mrs Ples at Sterkfontein in 1947."]]},
+{id:'olduvai',name:'Olduvai Gorge',short:'Olduvai Gorge, Tanzania',country:'Tanzania',age:'About 1.8 million years ago',ll:[35.35,-3],chip:[436,264],scene:'gorge',
+ narr:"Olduvai Gorge is a deep valley in northern Tanzania, cut by a river through many layers of rock. Its oldest layer is about 2 million years old. For decades Louis and Mary Leakey found stone tools here. Then on 17 July 1959, Mary found the skull nicknamed Nutcracker Man, about 1.8 million years old.",
+ facts:[['Big find','17 July 1959, Mary Leakey'],['Species','Paranthropus boisei'],['Nickname','Nutcracker Man'],['Tools','Oldowan choppers and flakes']],
+ hs:[['strata',70,120,1.1,'Rock layers',"The river cut through layers of rock like pages in a book. The lowest layers are the oldest. Volcanic ash in them lets scientists date the fossils."],
+     ['handaxe',205,215,1,'Oldowan tools',"Simple choppers and sharp flakes, named after Olduvai. For a long time they were the oldest stone tools known."],
+     ['skull',320,190,1.5,'Nutcracker Man',"A skull with huge flat teeth and strong jaws for chewing tough plants. Paranthropus boisei was a cousin of our ancestors, not a direct ancestor."]],
+ quiz:[["In a gorge like Olduvai, which rock layers are usually the oldest?",["The lowest layers","The highest layers","All layers are the same age"],0,"Layers build up over time, so the deepest ones were laid down first."],
+       ["Why was the skull nicknamed Nutcracker Man?",["It had huge teeth and strong jaws","It was found next to nuts","It was very small"],0,"Its massive teeth and jaw muscles were built for heavy chewing."]]},
+{id:'olorgesailie',name:'Olorgesailie',short:'Olorgesailie, Kenya',country:'Kenya',age:'1.2 million to 320,000 years ago',ll:[36.4,-1.6],chip:[436,216],scene:'basin',
+ narr:"Olorgesailie, south-west of Nairobi, holds a record of early human life going back about 1.2 million years. For hundreds of thousands of years, people here made big stone handaxes. Then, by about 320,000 years ago, they switched to smaller, sharper tools. Some were made of obsidian carried from far away, a sign that groups travelled or traded.",
+ facts:[['Oldest evidence','About 1.2 million years ago'],['Early tools','Large Acheulean handaxes'],['Big change','About 320,000 years ago'],['Researchers','National Museums of Kenya and the Smithsonian']],
+ hs:[['handaxe',110,200,1.6,'Handaxes',"Large teardrop-shaped tools made from local rock. So many lie on the ground here that Olorgesailie is famous for them."],
+     ['point',230,215,1.5,'Obsidian points',"Small, carefully shaped points made of black volcanic glass. Olorgesailie has no obsidian of its own, so it was carried from many kilometres away."],
+     ['ochre',320,190,1.4,'Red and black pigments',"Lumps of red ochre and black pigment were found with the newer tools. Colour may have been used for decoration or to send messages."]],
+ quiz:[["What shows that people at Olorgesailie travelled or traded?",["Obsidian that is not found locally","Handaxes made of local rock","Animal footprints"],0,"Obsidian had to come from distant sources, so people moved it across the land."],
+       ["What change happened by about 320,000 years ago?",["Big handaxes were replaced by smaller, sharper tools","People started farming","People built stone houses"],0,"This is the start of the Middle Stone Age at Olorgesailie, earlier than scientists once thought."]]},
+{id:'irhoud',name:'Jebel Irhoud',short:'Jebel Irhoud, Morocco',country:'Morocco',age:'About 300,000 years ago',ll:[-8.9,31.9],chip:[4,64],scene:'hill',
+ narr:"Jebel Irhoud is a rocky hill near Marrakesh in Morocco. Miners found human fossils here in 1961. In 2017, scientists announced that new fossils and stone tools from the site are about 300,000 years old. That makes them the oldest known fossils of our own species, Homo sapiens.",
+ facts:[['First fossils','1961'],['Announced','2017'],['Species','Early Homo sapiens'],['Age','About 300,000 years']],
+ hs:[['skull',150,185,1.5,'A modern-looking face',"The faces and teeth look very like ours. But the braincase was longer, so the shape of the brain was still changing."],
+     ['fire',260,205,1.2,'Burnt flint tools',"Some stone tools had been heated in ancient campfires. Measuring that heating dated them to about 315,000 years ago, give or take 34,000 years."],
+     ['africa',330,90,1,'An Africa-wide story',"Scientists used to think our species began in East Africa about 200,000 years ago. Jebel Irhoud suggests Homo sapiens had spread across Africa by about 300,000 years ago."]],
+ quiz:[["What makes Jebel Irhoud famous?",["The oldest known Homo sapiens fossils","The oldest known footprints","The oldest known drawing"],0,"Its fossils, about 300,000 years old, are the oldest known members of our species."],
+       ["How did the burnt tools help scientists?",["Their heating could be dated","They showed what people ate","They were used as money"],0,"Heated flint can be dated by measuring how much natural radiation it has absorbed since it was burnt."]]},
+{id:'blombos',name:'Blombos Cave',short:'Blombos Cave, S. Africa',country:'South Africa',age:'About 73,000 years ago',ll:[21.2,-34.4],chip:[100,414],scene:'seacave',
+ narr:"Blombos Cave sits in a cliff above the Indian Ocean, about 300 kilometres east of Cape Town. Early Homo sapiens stopped here to rest and gather food. In 2018, scientists described a small stone flake with red lines drawn on it with an ochre crayon about 73,000 years ago. It is the oldest known drawing in the world.",
+ facts:[['Drawing age','About 73,000 years'],['Announced','2018'],['Made with','A red ochre crayon'],['Led by','Christopher Henshilwood']],
+ hs:[['drawing',140,200,1.6,'The hashtag drawing',"Six red lines crossed by three curved ones, a bit like a hashtag. The lines stop at the edges of the flake, so the pattern was once bigger."],
+     ['ochre',250,210,1.3,'Ochre crayons',"Ochre is a red, iron-rich earth. People here shaped it into crayons and even scratched patterns into ochre pieces."],
+     ['beads',320,175,1.3,'Shell beads',"Tiny shells with holes, worn as beads. Jewellery like this shows people used symbols to share ideas about who they were."]],
+ quiz:[["What was the Blombos drawing made with?",["An ochre crayon","Charcoal from a fire","Paint made from flowers"],0,"Microscope and chemical tests showed the lines were drawn with a pointed piece of red ochre."],
+       ["Why does the Blombos drawing matter?",["It shows symbolic thinking 73,000 years ago","It is a map of the cave","It proves people wrote letters"],0,"It is at least 30,000 years older than the earliest known drawings in Europe and Asia."]]}
+];
+
+/* ---------------- STATE ---------------- */
+const KEY='fp-africa-v1';
+let P={};try{P=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){P={}}
+const st=id=>P[id]||(P[id]={c:[0,0,0],q:[null,null],r:0});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){};window.claude?.hot?.snapshot?.(()=>({P}))};
+const done=id=>P[id]&&P[id].q.every(a=>a!==null);
+const score=()=>S.reduce((n,s)=>n+(P[s.id]?.r||0),0);
+const stamps=()=>S.filter(s=>done(s.id)).length;
+
+/* ---------------- SOUND ---------------- */
+let ac,sndOn=true;
+const ctx=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch(e){}return ac};
+function tone(f1,f2,d,type='sine',v=.2,at=0){const a=ctx();if(!a||!sndOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,f,v=.3,at=0){const a=ctx();if(!a||!sndOn)return;const t=a.currentTime+at,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type='bandpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start(t)}
+const FX={dig:()=>{noise(.18,700,.35);noise(.18,900,.3,.16)},clue:()=>{tone(660,990,.25,'triangle',.18,.25)},right:()=>{tone(660,660,.15,'triangle',.2);tone(990,990,.3,'triangle',.2,.12)},wrong:()=>tone(220,160,.35,'sawtooth',.08),stamp:()=>{noise(.15,200,.6);tone(523,523,.2,'triangle',.15,.15);tone(784,784,.4,'triangle',.15,.3)},go:()=>noise(.3,1400,.12)};
+$('snd').onclick=e=>{sndOn=!sndOn;e.currentTarget.setAttribute('aria-pressed',sndOn)};
+
+/* ---------------- VOICE ---------------- */
+const synth=window.speechSynthesis;let voices=[];
+const loadV=()=>{try{voices=synth.getVoices()}catch(e){}};if(synth){loadV();synth.onvoiceschanged=loadV}
+const pick=l=>voices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));
+let curBtn=null;
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+function stopSpeak(){if(synth)synth.cancel();document.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'));if(curBtn){curBtn.innerHTML=PLAY+'Read aloud';curBtn=null}}
+function speak(text,el,btn){
+ stopSpeak();if(!synth){if(btn)btn.textContent='No voice on this device';return}
+ const u=new SpeechSynthesisUtterance(text),v=pick('en-ke')||pick('en-gb')||pick('en');if(v){u.voice=v;u.lang=v.lang}u.rate=.92;
+ const ws=el?[...el.querySelectorAll('.w')]:[];
+ if(btn){curBtn=btn;btn.innerHTML=STOP+'Stop'}
+ u.onboundary=e=>{if(!ws.length||(e.name&&e.name!=='word'))return;ws.forEach(w=>w.classList.remove('on'));let h=ws[0];for(const w of ws)if(+w.dataset.c<=e.charIndex)h=w;h.classList.add('on')};
+ u.onend=u.onerror=()=>{ws.forEach(w=>w.classList.remove('on'));if(btn&&curBtn===btn){btn.innerHTML=PLAY+'Read aloud';curBtn=null}};
+ synth.speak(u)}
+function guideHTML(text,id){return `${AV}<div class="bubble"><span class="who">Dr. Amani, your guide</span><p id="${id}" style="margin:0">${words(text)}</p><button class="btn" data-read="${id}">${PLAY}Read aloud</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(!b)return;ctx();if(curBtn===b){stopSpeak();return}const el=$(b.dataset.read);speak(el.textContent,el,b)});
+
+/* ---------------- ART ---------------- */
+const AV=`<svg class="av" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#13a89e"/><path d="M14 64q2-16 18-16t18 16z" fill="#f2efe8"/><path d="M28 48l4 7 4-7" fill="#d9813f"/><circle cx="32" cy="32" r="13" fill="#7a4a2a"/><path d="M12 24q20-6 40 0l-3 3q-17-4-34 0z" fill="#c9a66b"/><path d="M19 23q2-12 13-12t13 12z" fill="#d8b77b"/><path d="M19 22h26" stroke="#8a6a3a" stroke-width="2"/><g fill="none" stroke="#21160f" stroke-width="1.6"><circle cx="27" cy="32" r="4"/><circle cx="37" cy="32" r="4"/><path d="M31 32h2"/></g><path d="M27 39q5 4 10 0" stroke="#21160f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const BONE='#efe3c8',BST='#8a7350';
+const OBJ={
+ skull:()=>`<path d="M-16 4Q-19-15 0-17Q19-15 16 2L12 9Q6 15-2 13L-10 11Z" fill="${BONE}" stroke="${BST}" stroke-width="1.5"/><circle cx="-6" cy="-2" r="3.8" fill="#5a4a35"/><circle cx="6" cy="-2" r="3.8" fill="#5a4a35"/><path d="M-2 4l2 3 2-3z" fill="#5a4a35"/><path d="M-6 10v2M-2 11v2M2 11v2M6 10v2" stroke="${BST}"/>`,
+ bones:()=>`<g fill="${BONE}" stroke="${BST}" stroke-width="1.2"><g transform="rotate(-15)"><rect x="-20" y="-3" width="40" height="6" rx="3"/><circle cx="-20" cy="-3" r="4"/><circle cx="-20" cy="3" r="4"/><circle cx="20" cy="-3" r="4"/><circle cx="20" cy="3" r="4"/></g><g transform="translate(6 10) rotate(20) scale(.7)"><rect x="-20" y="-3" width="40" height="6" rx="3"/><circle cx="-20" cy="-3" r="4"/><circle cx="-20" cy="3" r="4"/><circle cx="20" cy="-3" r="4"/><circle cx="20" cy="3" r="4"/></g></g>`,
+ magnifier:()=>`<circle r="13" fill="rgba(255,255,255,.35)" stroke="#2a1b12" stroke-width="4"/><path d="M9 9l12 12" stroke="#2a1b12" stroke-width="6" stroke-linecap="round"/><path d="M-6-6q4-4 9-3" stroke="#fff" stroke-width="2" fill="none"/>`,
+ footprints:()=>[0,1,2,3,4].map(i=>{const x=-36+i*18,y=(i%2?7:-7);return `<g transform="translate(${x} ${y}) rotate(80)"><ellipse rx="4.5" ry="8.5" fill="#6f6252"/>${[-3,-1,1,3].map(t=>`<circle cx="${t}" cy="-10" r="1.4" fill="#6f6252"/>`).join('')}</g>`}).join(''),
+ birdtracks:()=>[[-14,-4],[0,4],[14,-4],[26,5]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 5V-1M0-1l-4-5M0-1l4-5M0-1v-6" stroke="#6f6252" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join(''),
+ volcano:()=>`<path d="M-60 40L-12-28h24L60 40z" fill="#7d6a5a"/><path d="M-12-28h24l-6 10h-12z" fill="#5d4c3f"/><g fill="#c9c1b6" opacity=".9"><circle cx="0" cy="-38" r="9"/><circle cx="10" cy="-48" r="11"/><circle cx="-4" cy="-58" r="12"/></g>`,
+ tools:()=>`<path d="M-30 4l14-10 14 6-6 12-18 2z" fill="#8f8577" stroke="#5c544a" stroke-width="1.5"/><path d="M4 8l8-12 10 4-4 10z" fill="#a39888" stroke="#5c544a" stroke-width="1.5"/><path d="M22 10l6-6 6 4-4 6z" fill="#b7ac9c" stroke="#5c544a" stroke-width="1.2"/><path d="M-22 0l6 4M8 2l6 2" stroke="#5c544a"/>`,
+ skeleton:()=>`<circle cx="-40" cy="0" r="9" fill="${BONE}" stroke="${BST}"/><g stroke="${BONE}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M-30 0H18"/><path d="M-22-9v18M-14-10v20M-6-9v18"/><path d="M18 0l24-9M18 0l24 9M42-9l14 2M42 9l14-2"/><path d="M-24-3l-8-16M-24 3l-6 16"/></g>`,
+ layers:()=>`<rect x="-30" y="-34" width="60" height="68" rx="6" fill="#c08a5a"/><rect x="-30" y="-14" width="60" height="9" fill="#e8e1d6"/><rect x="-30" y="16" width="60" height="9" fill="#e8e1d6"/><path d="M-30-14h60M-30-5h60M-30 16h60M-30 25h60" stroke="#8a5e3a"/><circle cx="0" cy="6" r="4" fill="#5c544a"/>`,
+ knee:()=>`<g fill="${BONE}" stroke="${BST}" stroke-width="1.4"><path d="M-6-34h12v26q6 4 0 10h-12q-6-6 0-10z"/><path d="M-6 4h12q6 5 0 9v22h-12v-22q-6-4 0-9z"/></g><path d="M-14-26q-10 10-2 22" stroke="#d9813f" stroke-width="2.5" fill="none" stroke-dasharray="3 3"/>`,
+ tent:()=>`<path d="M-34 26L0-22 34 26z" fill="#e0c48f" stroke="#8a6a3a" stroke-width="2"/><path d="M0-22V26M-8 26L0 6l8 20z" fill="#7a5a2f"/><g fill="#2a1b12"><circle cx="30" cy="-18" r="4"/><path d="M33-18v-16l8 3v4l-6-2v11"/></g>`,
+ foot:()=>`<g fill="${BONE}" stroke="${BST}" stroke-width="1.3"><rect x="-22" y="-6" width="20" height="9" rx="4"/><rect x="0" y="-12" width="18" height="7" rx="3"/><rect x="0" y="-3" width="20" height="7" rx="3"/><rect x="0" y="6" width="17" height="7" rx="3"/></g>`,
+ caveopen:()=>`<ellipse rx="34" ry="20" fill="#9fd3e6"/><path d="M-34 0q34-36 68 0" fill="none" stroke="#2b1e17" stroke-width="6"/><circle cx="12" cy="-6" r="6" fill="#ffd166"/>`,
+ strata:()=>`<rect x="-34" y="-50" width="68" height="100" rx="8" fill="rgba(255,255,255,.05)"/>`,
+ handaxe:()=>`<path d="M0-22Q15-2 11 13Q0 21-11 13Q-15-2 0-22Z" fill="#a89a86" stroke="#5c544a" stroke-width="1.6"/><path d="M0-22L-3-4 4 8M-8 4l6 3M7-6l-6 2" stroke="#5c544a" fill="none"/>`,
+ point:()=>`<path d="M0-16L8 6 0 13-8 6Z" fill="#1d1d24" stroke="#4a4a55" stroke-width="1.5"/><path d="M-2-9L-4 5" stroke="#8e8ea6" stroke-width="1.5"/><path transform="translate(20 6) scale(.7)" d="M0-16L8 6 0 13-8 6Z" fill="#1d1d24" stroke="#4a4a55" stroke-width="1.5"/>`,
+ ochre:()=>`<path d="M-12-6L8-10 13 4-4 10-13 2Z" fill="#b5442c"/><path transform="translate(18 6) scale(.7)" d="M-12-6L8-10 13 4-4 10-13 2Z" fill="#2a2420"/><path d="M-6-4l3 6M0-6l3 6" stroke="#7d2a19"/>`,
+ fire:()=>`<path d="M-16 10h32" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/><path d="M0 8q-14-8-4-24q2 8 7 6q-1-10 4-14q8 14 3 32z" fill="#f08a3c"/><path d="M0 8q-6-6 0-14q4 6 4 14z" fill="#ffd166"/><path d="M18 14l6-6 7 4-4 6z" fill="#3a3330"/><path d="M-30 14l6-6 7 4-4 6z" fill="#3a3330"/>`,
+ africa:()=>`<path d="${africaPath(.13,-28,-30)}" fill="#d9813f" stroke="#2a1b12" stroke-width="1.5"/><circle cx="-23" cy="-26" r="3" fill="#13a89e"/>`,
+ drawing:()=>`<path d="M-20-10L16-14 22 6 4 14-18 8Z" fill="#9b968c" stroke="#5c544a" stroke-width="1.5"/><g stroke="#b5442c" stroke-width="1.8" stroke-linecap="round"><path d="M-14-6l8 16M-8-8l8 16M-2-9l8 16M4-10l8 16M10-11l6 14M-17 1l5 10"/><path d="M-18-2q16-4 36-6M-17 4q16-4 37-5M-15 9q14-3 30-4"/></g>`,
+ beads:()=>[[-14,0],[-6,-8],[4,-10],[13,-4],[15,6]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse rx="5" ry="6" fill="#efe6d6" stroke="#8a7350"/><circle r="1.6" fill="#5a4a35"/></g>`).join('')+`<path d="M-14 0q-4 12 8 16q14 2 21-10" stroke="#6b4423" fill="none" stroke-width="1.2"/>`
+};
+/* backgrounds 400x250 */
+const sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/>`;
+const BG={
+ desert:()=>sky('#f2b467','#fbe3b8')+`<circle cx="70" cy="60" r="26" fill="#fff3d6"/><path d="M0 150Q80 120 170 145T400 135V250H0z" fill="#e4a95c"/><path d="M0 185Q110 160 220 185T400 175V250H0z" fill="#d6914a"/><path d="M0 220Q140 205 260 222T400 215V250H0z" fill="#c98140"/>`,
+ savanna:()=>sky('#8ccfe8','#e6f4f8')+`<path d="M0 165Q100 150 200 160T400 155V250H0z" fill="#b9b06a"/><path d="M0 180H400V250H0z" fill="#cbbfae"/><path d="M0 182Q200 172 400 182" stroke="#b3a796" stroke-width="3" fill="none"/><g fill="#5f7d3a"><ellipse cx="60" cy="162" rx="26" ry="6"/><path d="M58 166v14" stroke="#5a3d22" stroke-width="3"/></g>`,
+ lake:()=>sky('#9ad3ea','#eaf6f9')+`<path d="M0 120Q60 95 130 115Q200 92 280 112Q340 98 400 110V140H0z" fill="#a98a6c"/><path d="M0 130H400V160H0z" fill="#3fb8a8"/><path d="M30 142h40M150 150h50M290 140h40" stroke="#a6e6dc" stroke-width="2"/><path d="M0 160Q120 150 240 162T400 156V250H0z" fill="#c98d5a"/><path d="M0 200Q140 190 280 204T400 196V250H0z" fill="#b97a48"/>`,
+ badlands:()=>sky('#a9d6ea','#eef6f8')+`<path d="M0 150L40 110 80 125 120 95 170 130 210 105 260 135 300 100 350 125 400 110V250H0z" fill="#c98b55"/><path d="M0 150L40 110 80 125 120 95 170 130 210 105 260 135 300 100 350 125 400 110" stroke="#e5b98a" stroke-width="3" fill="none"/><path d="M0 170Q100 158 200 172T400 166V250H0z" fill="#b06e3f"/><path d="M0 172Q100 160 200 174T400 168" stroke="#d1955f" stroke-width="2" fill="none"/>`,
+ cave:()=>`<rect width="400" height="250" fill="#2b1e17"/><path d="M0 0H400V40Q340 30 300 48Q240 20 200 45Q140 15 90 40Q40 25 0 45z" fill="#3d2b20"/><path d="M0 230Q100 205 200 220T400 210V250H0z" fill="#5a4030"/><path d="M0 170Q60 150 110 175Q170 150 240 172Q320 150 400 168V250H0z" fill="#4a3426"/><g fill="#3d2b20"><path d="M60 40l6 30 6-30zM160 45l5 24 5-24zM230 38l6 34 6-34z"/></g><path d="M260 70q40-50 80 0" fill="none" stroke="#ffd166" stroke-opacity=".25" stroke-width="40"/>`,
+ gorge:()=>sky('#9fd3ea','#e9f5f9')+`<path d="M0 30L130 40 150 250H0z" fill="#b97c4d"/><path d="M400 34L250 44 236 250H400z" fill="#b97c4d"/>${[60,95,130,165,200].map((y,i)=>`<path d="M0 ${y}L${133+y*.08} ${y+4}" stroke="${i%2?'#e8d3b0':'#8f5a35'}" stroke-width="10"/><path d="M400 ${y}L${248-y*.06} ${y+4}" stroke="${i%2?'#e8d3b0':'#8f5a35'}" stroke-width="10"/>`).join('')}<path d="M140 250Q170 200 200 210T262 250z" fill="#d9b98a"/><path d="M175 250q18-30 40-30t30 30" fill="#4aa8c6"/>`,
+ basin:()=>sky('#9ad0e6','#edf6f8')+`<path d="M180 140L260 70 300 85 360 140z" fill="#6c6a7a"/><path d="M0 140Q120 128 240 140T400 136V250H0z" fill="#e3d3b4"/><path d="M0 175Q150 165 300 178T400 172" stroke="#cdbb98" stroke-width="3" fill="none"/><g fill="#7c8b4a"><circle cx="40" cy="146" r="8"/><circle cx="370" cy="150" r="7"/></g>`,
+ hill:()=>sky('#8fc6e6','#eaf4f9')+`<path d="M0 170Q90 70 200 90Q300 60 400 150V250H0z" fill="#b99569"/><path d="M120 120L220 105 240 170 110 175z" fill="#8e6f4c"/><path d="M120 120L220 105" stroke="#d7bb90" stroke-width="3"/><path d="M0 190Q200 175 400 192V250H0z" fill="#a07d55"/><g fill="#6d7f3e"><circle cx="330" cy="140" r="7"/><circle cx="350" cy="150" r="6"/></g>`,
+ seacave:()=>`<rect width="400" height="250" fill="#2f8fc0"/><rect width="400" height="110" fill="#bfe3f2"/><path d="M0 110H400" stroke="#e7f6fb" stroke-width="3"/><path d="M0 0H400V250H0zM60 240Q60 60 200 50Q340 60 340 240z" fill="#4a3528" fill-rule="evenodd"/><path d="M60 240Q60 60 200 50Q340 60 340 240" fill="none" stroke="#6b4d39" stroke-width="10"/><path d="M60 240Q200 200 340 240V250H60z" fill="#d9c08f"/><path d="M90 230Q200 196 310 228" stroke="#e8d3a8" stroke-width="3" fill="none"/>`
+};
+
+/* ---------------- MAP ---------------- */
+const AF=[[-5.8,35.8],[3,36.8],[11,37.1],[10.1,33.9],[13.2,32.9],[19,30.3],[20,32.1],[24,32],[29.9,31.2],[32.3,31.3],[32.5,29.9],[35,24],[37.2,19.6],[39.5,15.6],[42.7,13],[43.2,11.6],[45,10.4],[51.3,11.8],[51.3,10.4],[49,6],[45.3,2],[42.5,-.4],[39.7,-4],[39.3,-6.8],[40.5,-10.5],[40.7,-15],[34.8,-19.8],[35.4,-23.8],[32.6,-26],[31,-29.9],[27.9,-33],[25.6,-34],[20,-34.8],[18.4,-34],[18.2,-31.5],[15.2,-26.6],[14.5,-22.9],[11.8,-17.2],[13.2,-8.8],[12.3,-6],[9.3,-.7],[9.6,4],[6,4.3],[3.4,6.4],[-.2,5.5],[-7.6,4.4],[-13.2,8.5],[-13.7,9.5],[-15.6,11.8],[-17.4,14.7],[-16,18],[-17,20.8],[-14.5,26],[-11.5,28],[-9.6,30.4],[-7.6,33.6]];
+const MG=[[49.3,-12],[50.4,-15.5],[49.5,-17],[47.5,-24.5],[45.2,-25.5],[43.7,-23],[44.3,-20],[44,-17],[46.3,-15.8],[48,-13.5]];
+const PX=([lo,la])=>[(lo+20)*6,(38-la)*6];
+function africaPath(k=1,dx=0,dy=0){const f=a=>'M'+a.map(p=>{const[x,y]=PX(p);return (x*k+dx).toFixed(1)+' '+(y*k+dy).toFixed(1)}).join('L')+'Z';return f(AF)+f(MG)}
+function drawMap(){
+ const lbl=(s,i)=>{const[x,y]=PX(s.ll),t=`${i+1}. ${s.short.split(',')[0]}${done(s.id)?' ✓':''}`,w=Math.round(t.length*7.2+26),cx=Math.min(s.chip[0],556-w),cy=s.chip[1],ax=cx<x?cx+w:cx,ay=cy+13;
+  return `<path class="lead" d="M${x} ${y}L${ax} ${ay}"/><g class="chip${done(s.id)?' done':''}" data-go="${s.id}" tabindex="0" role="link" aria-label="${esc(s.name)}, ${esc(s.country)}"><rect x="${cx}" y="${cy}" width="${w}" height="26" rx="13"/><text x="${cx+13}" y="${cy+17}">${esc(t)}</text></g>`};
+ const pins=S.map(s=>{const[x,y]=PX(s.ll);return `<circle class="pulse" cx="${x}" cy="${y}" r="5" fill="#ffd166" opacity=".6"/><circle class="pin" cx="${x}" cy="${y}" r="4.5"/>`}).join('');
+ $('map').innerHTML=`<path d="${africaPath()}" fill="#d9813f" stroke="#f2b37a" stroke-width="1.5"/><path d="M335 200l8 40-10 30" stroke="#b4561c" stroke-width="2" stroke-dasharray="5 4" fill="none" opacity=".8"/><text x="250" y="258" fill="#7a3a12" font-size="10" font-family="Lexend" font-weight="600">Great Rift Valley</text>${S.map(lbl).join('')}${pins}`;
+}
+
+/* ---------------- HOME ---------------- */
+function drawHome(){
+ drawMap();
+ $('tl').innerHTML=S.map((s,i)=>`<button class="card" data-go="${s.id}"><span class="num">${i+1}</span><span class="age">${esc(s.age)}</span><span class="nm">${esc(s.name)}</span><span class="ct">${esc(s.country)}</span>${done(s.id)?`<span class="st">Stamped ${P[s.id].r}/2</span>`:''}</button>`).join('');
+ const n=stamps();$('stampCount').textContent=`${n} / 9 stamps`;
+ const b=$('doneBanner');b.classList.toggle('show',n===9);
+ if(n===9)b.innerHTML=`<h3>Expedition complete! You are a Junior Palaeontologist.</h3><p style="margin:6px 0 0">You scored ${score()} out of 18 on the quizzes and collected all nine stamps. Show your teacher this screen.</p>`;
+}
+$('introGuide').innerHTML=guideHTML("Jambo! I am Dr. Amani, a fossil hunter. Africa holds the oldest evidence of the human family, from skulls and footprints to the first tools and the first drawings. Pick a site on the map, find three clues at each dig, then answer my quiz to earn a stamp.",'introTxt');
+
+/* ---------------- SITE ---------------- */
+let cur=null;
+function openSite(id){
+ const s=S.find(x=>x.id===id);if(!s)return showHome();
+ cur=s;stopSpeak();const p=st(id),i=S.indexOf(s);
+ $('home').style.display='none';$('site').classList.add('show');
+ $('sName').innerHTML=`${i+1}. ${esc(s.name)}<span class="meta">${esc(s.country)} · ${esc(s.age)}</span>`;
+ $('scn').innerHTML=BG[s.scene]()+s.hs.map(([k,x,y,sc],j)=>`<g transform="translate(${x} ${y})"><g class="hs${p.c[j]?' got':''}" data-h="${j}" tabindex="0" role="button" aria-label="Clue: ${esc(s.hs[j][4])}"><circle class="ring" r="${Math.round(26*Math.max(1,sc*.8))}"/><g transform="scale(${sc})">${OBJ[k]()}</g><g class="tick" transform="translate(${Math.round(20*Math.max(1,sc*.8))} -${Math.round(20*Math.max(1,sc*.8))})"><circle r="9" fill="#13a89e"/><path d="M-4 0l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g></g>`).join('');
+ $('siteGuide').innerHTML=guideHTML(s.narr,'narr');
+ $('facts').innerHTML=s.facts.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+ $('clue').className='clue empty';$('clue').innerHTML='<p>Find a clue in the picture and its story will appear here.</p>';
+ $('prevS').style.visibility=i?'visible':'hidden';
+ $('nextS').textContent=i<S.length-1?'Next site':'Back to the map';
+ updFound();drawQuiz();window.scrollTo(0,0);
+}
+function updFound(){const p=st(cur.id);$('foundN').textContent=p.c.filter(Boolean).length}
+function showClue(j){
+ const s=cur,p=st(s.id),[,,,,t,d]=s.hs[j],g=$('scn').querySelector(`[data-h="${j}"]`);
+ const fresh=!p.c[j];p.c[j]=1;save();g.classList.add('got','pop');setTimeout(()=>g.classList.remove('pop'),500);
+ FX.dig();if(fresh)FX.clue();
+ $('clue').className='clue';$('clue').innerHTML=`<h3>${esc(t)}</h3><p id="clueTxt">${words(d)}</p>`;
+ updFound();if(fresh&&p.c.every(Boolean))drawQuiz(true);
+ speak(d,$('clueTxt'));
+}
+$('scn').addEventListener('click',e=>{const g=e.target.closest('.hs');if(g){ctx();showClue(+g.dataset.h)}});
+$('scn').addEventListener('keydown',e=>{const g=e.target.closest('.hs');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ctx();showClue(+g.dataset.h)}});
+
+const STAMP=s=>`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#13a89e" stroke-width="5"/><circle cx="50" cy="50" r="36" fill="none" stroke="#13a89e" stroke-width="2" stroke-dasharray="4 3"/><text x="50" y="46" text-anchor="middle" font-family="Lexend" font-weight="800" font-size="11" fill="#13a89e">${esc(s.country.toUpperCase())}</text><text x="50" y="62" text-anchor="middle" font-family="Lexend" font-weight="600" font-size="9" fill="#13a89e">VISITED</text></svg>`;
+function drawQuiz(unlocked){
+ const s=cur,p=st(s.id),q=$('quiz'),open=p.c.every(Boolean);
+ if(!open){q.className='quiz locked';q.innerHTML=`<h3>Site quiz</h3><p style="margin:0">Find all 3 clues in the picture to unlock the quiz.</p>`;return}
+ q.className='quiz';
+ q.innerHTML=`<h3>Site quiz</h3><p style="margin:0;color:var(--mute)">Two questions. Get them right to earn your passport stamp.</p>`+s.quiz.map(([qq,opts,a,ex],k)=>{const ans=p.q[k];return `<div class="q" data-q="${k}"><p>${k+1}. ${esc(qq)}</p><div class="opts">${opts.map((o,m)=>`<button class="opt${ans!==null&&m===a?' right':''}${ans!==null&&m===ans&&ans!==a?' wrong':''}" data-o="${m}"${ans!==null?' disabled':''}>${esc(o)}</button>`).join('')}</div>${ans!==null?`<p class="ex">${ans===a?'Correct! ':'Not quite. '}${esc(ex)}</p>`:''}</div>`}).join('')+`<div class="stamp${done(s.id)?' show':''}">${STAMP(s)}<div><b>Stamp collected!</b><br>You scored ${p.r} out of 2 at ${esc(s.name)}.</div></div>`;
+ if(unlocked)q.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('quiz').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;ctx();
+ const k=+b.closest('.q').dataset.q,m=+b.dataset.o,s=cur,p=st(s.id),a=s.quiz[k][2];
+ p.q[k]=m;if(m===a)p.r++;save();(m===a?FX.right:FX.wrong)();
+ const was=done(s.id);drawQuiz();
+ const qe=$('quiz').querySelector(`[data-q="${k}"] .ex`);if(qe)speak(qe.textContent);
+ if(was){setTimeout(FX.stamp,500);$('stampCount').textContent=`${stamps()} / 9 stamps`}
+});
+function showHome(){cur=null;stopSpeak();$('site').classList.remove('show');$('home').style.display='';drawHome()}
+const route=()=>{const h=location.hash.slice(1);S.some(s=>s.id===h)?openSite(h):showHome()};
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){ctx();FX.go();location.hash=g.dataset.go}});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&e.key==='Enter')location.hash=g.dataset.go});
+$('back').onclick=()=>{location.hash=''};
+$('prevS').onclick=()=>{const i=S.indexOf(cur);if(i>0)location.hash=S[i-1].id};
+$('nextS').onclick=()=>{const i=S.indexOf(cur);location.hash=i<S.length-1?S[i+1].id:''};
+let armed=0;$('reset').onclick=e=>{const b=e.currentTarget;if(!armed){armed=1;b.textContent='Tap again to reset all progress';setTimeout(()=>{armed=0;b.textContent='Reset my progress'},4000);return}P={};save();armed=0;b.textContent='Reset my progress';drawHome()};
+
+function start(d){if(d&&d.P)P=d.P;route()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
