@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sungura's Thirsty Day</title>
+<meta name="claude:search" content="A live, animated children's story book for young readers set on an African savanna. Readers swipe through illustrated pages, tap the read-aloud button to hear each page with words lighting up, and tap animals and objects to see them move, hear a sound and learn the Swahili and English word. Bright cartoon picture book, like an interactive e-book or talking storybook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(#ffffff,#18202b);--ink:light-dark(#1f2a37,#f4f1ea);--acc:#e4572e;--sun:#ffc93c;--grn:#2f7a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#8fd8f0;color:var(--ink);font:600 17px/1.4 Fredoka,"Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.book{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;grid-template-rows:minmax(0,1fr) auto;padding-bottom:84px;background:var(--panel)}
+.scene{position:relative;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.txt{padding:16px 20px 14px;max-width:760px;margin:0 auto;width:100%;font-size:clamp(21px,5.4vw,30px);line-height:1.35;text-align:center}
+.txt h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0 0 6px;color:var(--acc);font-weight:700}
+.txt p{margin:0}
+.txt small{display:block;font-size:16px;opacity:.75;margin-top:6px;font-weight:500}
+.w{border-radius:8px;padding:0 2px;transition:background .15s,color .15s}
+.w.on{background:var(--sun);color:#1f2a37}
+.big{margin-top:12px;background:var(--acc);color:#fff;font-size:22px;padding:12px 28px;border-radius:999px;box-shadow:0 4px 0 #a83a1a}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #a83a1a}
+.tap{cursor:pointer}
+.tap,.ent{transform-box:fill-box;transform-origin:50% 100%}
+.pg.on .ent{animation:in .7s cubic-bezier(.3,1.6,.6,1) both;animation-delay:var(--d)}
+@keyframes in{from{transform:scale(0);opacity:0}}
+.k-hare{animation:bob 2.2s ease-in-out infinite}
+.k-giraffe{animation:sway 4s ease-in-out infinite}
+.k-elephant{animation:breathe 3s ease-in-out infinite}
+.k-cloud{animation:drift 9s ease-in-out infinite alternate}
+.k-bird{animation:fly 3s ease-in-out infinite}
+.k-fish{animation:jump 3.5s ease-in-out infinite}
+.rays{transform-box:fill-box;transform-origin:50% 50%;animation:spin 24s linear infinite}
+.wave{stroke-dasharray:14 10;animation:flow 2s linear infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes sway{50%{transform:rotate(1.8deg)}}
+@keyframes breathe{50%{transform:scale(1.025,1.015)}}
+@keyframes drift{to{transform:translateX(22px)}}
+@keyframes fly{50%{transform:translate(8px,-6px)}}
+@keyframes jump{0%,70%,100%{transform:translateY(0) rotate(0)}82%{transform:translateY(-26px) rotate(-25deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.go.k-hare{animation:hop .75s ease-out}
+.go.k-giraffe{animation:stretch .9s ease-in-out}
+.go.k-elephant{animation:swing .9s ease-in-out}
+.go.k-tortoise{animation:shy 1s ease-in-out}
+.go.k-sun{animation:sunspin 1s ease-in-out;transform-origin:50% 50%}
+.go.k-tree{animation:shake .7s ease-in-out}
+.go.k-bird{animation:flap .8s ease-out}
+.go.k-fish{animation:leap .8s ease-out}
+.go.k-river{animation:ripple .7s ease-in-out;transform-origin:50% 50%}
+.go.k-cloud{animation:puff .7s ease-in-out;transform-origin:50% 50%}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}15%{transform:scale(1.1,.85)}45%{transform:translateY(-34px) scale(.95,1.08)}80%{transform:translateY(0) scale(1.08,.9)}}
+@keyframes stretch{0%,100%{transform:scaleY(1)}45%,60%{transform:scaleY(1.2)}}
+@keyframes swing{25%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}}
+@keyframes shy{30%,70%{transform:scale(.8,.7)}}
+@keyframes sunspin{50%{transform:rotate(180deg) scale(1.25)}100%{transform:rotate(360deg)}}
+@keyframes shake{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
+@keyframes flap{40%{transform:translate(18px,-22px) scale(1.2)}}
+@keyframes leap{50%{transform:translateY(-44px) rotate(-30deg)}}
+@keyframes ripple{50%{transform:scale(1.04,.85)}}
+@keyframes puff{50%{transform:scale(1.25)}}
+</style>
+<main class="book" id="book" aria-label="Story book pages"></main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;height:84px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 14px;background:var(--panel);border-top:3px solid var(--sun)}
+.nav{width:56px;height:56px;border-radius:50%;background:var(--grn);color:#fff;display:grid;place-items:center;flex:none}
+.nav:disabled{opacity:.3;cursor:default}
+.nav svg{width:26px;height:26px}
+.read{flex:0 1 230px;height:56px;border-radius:999px;background:var(--sun);color:#1f2a37;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 #c99318}
+.read svg{width:22px;height:22px}
+.top{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:5}
+.chip{background:rgba(255,255,255,.88);color:#1f2a37;border-radius:999px;padding:8px 14px;font-size:15px;min-height:44px}
+.chip[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+.count{position:fixed;top:10px;left:10px;z-index:5;background:rgba(255,255,255,.88);color:#1f2a37;border-radius:999px;padding:10px 14px;font-size:15px}
+.bub{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-115%);background:#fff;color:#1f2a37;border:3px solid var(--acc);border-radius:20px;padding:6px 16px;text-align:center;animation:bub 1.9s ease forwards;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.bub b{display:block;font-size:28px;color:var(--acc);line-height:1.1}
+.bub span{font-size:16px}
+@keyframes bub{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}12%{opacity:1;transform:translate(-50%,-115%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
+</style>
+<span class="count" id="count">1 / 9</span>
+<div class="top">
+  <button class="chip" id="auto" aria-pressed="true">Auto-read</button>
+  <button class="chip" id="snd" aria-pressed="true">Sounds</button>
+</div>
+<nav class="bar">
+  <button class="nav" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="read" id="read"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span>Read to me</span></button>
+  <button class="nav" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</nav>
+
+<script>
+{
+const WORDS={sun:['Jua','Sun','chime'],tree:['Mti','Tree','rustle'],hare:['Sungura','Hare','boing'],giraffe:['Twiga','Giraffe','pop'],elephant:['Tembo','Elephant','trumpet'],tortoise:['Kobe','Tortoise','slow'],bird:['Ndege','Bird','tweet'],fish:['Samaki','Fish','bubble'],river:['Maji','Water','splash'],cloud:['Wingu','Cloud','whoosh']};
+
+const C={
+hare:()=>`<g transform="translate(-32 -60)"><g fill="#a8703f"><ellipse cx="36" cy="14" rx="4.5" ry="14" transform="rotate(-12 36 14)"/><ellipse cx="46" cy="15" rx="4.5" ry="14" transform="rotate(14 46 15)"/></g><g fill="#f3b3a6"><ellipse cx="36" cy="14" rx="2" ry="10" transform="rotate(-12 36 14)"/><ellipse cx="46" cy="15" rx="2" ry="10" transform="rotate(14 46 15)"/></g><ellipse cx="28" cy="44" rx="19" ry="13" fill="#b67d48"/><circle cx="11" cy="40" r="5.5" fill="#fff"/><circle cx="43" cy="31" r="10.5" fill="#b67d48"/><circle cx="47" cy="28" r="2.3" fill="#222"/><circle cx="47.8" cy="27.2" r=".7" fill="#fff"/><circle cx="53" cy="33" r="1.9" fill="#e07a7a"/><g fill="#8f5b30"><ellipse cx="34" cy="56" rx="11" ry="4"/><ellipse cx="19" cy="56" rx="7" ry="3.5"/></g></g>`,
+giraffe:()=>`<g transform="translate(-45 -170)"><path d="M16 100q-8 10-6 22" stroke="#b0642a" stroke-width="2.5" fill="none"/><g fill="#d99a35"><rect x="22" y="105" width="6" height="65" rx="3"/><rect x="32" y="105" width="6" height="65" rx="3"/><rect x="54" y="105" width="6" height="65" rx="3"/><rect x="64" y="105" width="6" height="65" rx="3"/></g><ellipse cx="46" cy="104" rx="30" ry="17" fill="#f2b648"/><path d="M58 98 70 30l10 2-6 70z" fill="#f2b648"/><path d="M72 20l-2-9M80 19v-9" stroke="#8a5a2b" stroke-width="2.5" stroke-linecap="round"/><g fill="#8a5a2b"><circle cx="70" cy="10" r="2.4"/><circle cx="80" cy="9" r="2.4"/></g><ellipse cx="80" cy="26" rx="13" ry="7.5" fill="#f2b648"/><ellipse cx="68" cy="22" rx="5" ry="2.5" fill="#e3a33a" transform="rotate(-20 68 22)"/><circle cx="83" cy="23" r="1.9" fill="#222"/><g fill="#b0642a"><circle cx="34" cy="98" r="5"/><circle cx="50" cy="109" r="5"/><circle cx="60" cy="96" r="4"/><circle cx="25" cy="108" r="3.5"/><circle cx="70" cy="62" r="3.5"/><circle cx="67" cy="82" r="3.5"/><circle cx="74" cy="44" r="3"/></g></g>`,
+elephant:()=>`<g transform="translate(-65 -100)"><path d="M10 50q-8 10-4 20" stroke="#6f7883" stroke-width="3" fill="none"/><g fill="#7d8691"><rect x="20" y="62" width="16" height="38" rx="6"/><rect x="44" y="62" width="16" height="38" rx="6"/><rect x="70" y="62" width="16" height="38" rx="6"/></g><ellipse cx="55" cy="55" rx="45" ry="30" fill="#8e98a3"/><circle cx="98" cy="42" r="22" fill="#8e98a3"/><path d="M112 50q10 20 4 38q-1 6 5 6" stroke="#8e98a3" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M88 24q-24 4-19 32q9 10 23 2z" fill="#737d88"/><path d="M107 58q8 8 16 3" stroke="#fffbe8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="105" cy="36" r="2.6" fill="#222"/><circle cx="105.8" cy="35.2" r=".8" fill="#fff"/></g>`,
+tortoise:()=>`<g transform="translate(-35 -36)"><g fill="#9a8a4a"><ellipse cx="17" cy="32" rx="6" ry="4"/><ellipse cx="48" cy="32" rx="6" ry="4"/></g><ellipse cx="62" cy="22" rx="8" ry="6" fill="#a9995a"/><circle cx="65" cy="20" r="1.6" fill="#222"/><path d="M5 31Q8 2 33 2t27 29z" fill="#5f7d3a"/><path d="M19 31l4-16h20l4 16M23 15l10-9 10 9" fill="none" stroke="#3f5a22" stroke-width="2"/></g>`,
+tree:()=>`<g transform="translate(-70 -120)"><path d="M66 120 70 60 50 40M70 60l22-22M70 72l8-12" stroke="#6b4423" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="34" rx="68" ry="16" fill="#3e7a3a"/><ellipse cx="60" cy="26" rx="45" ry="11" fill="#4f9147"/></g>`,
+sun:()=>`<g class="rays" stroke="#ffb020" stroke-width="4" stroke-linecap="round">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${(32*Math.cos(a)).toFixed(1)}" y1="${(32*Math.sin(a)).toFixed(1)}" x2="${(44*Math.cos(a)).toFixed(1)}" y2="${(44*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g><circle r="26" fill="#ffcf3f"/><circle cx="-8" cy="-4" r="2.6" fill="#5a3b10"/><circle cx="8" cy="-4" r="2.6" fill="#5a3b10"/><path d="M-9 7q9 8 18 0" stroke="#5a3b10" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-15" cy="5" r="3.5" fill="#ff9a5a" opacity=".6"/><circle cx="15" cy="5" r="3.5" fill="#ff9a5a" opacity=".6"/>`,
+bird:()=>`<rect x="-20" y="-14" width="40" height="24" fill="transparent"/><path d="M-14 0q7-9 14 0q7-9 14 0" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+fish:()=>`<ellipse rx="12" ry="6" fill="#f08a3c"/><path d="M10 0l10-7v14z" fill="#f08a3c"/><circle cx="-6" cy="-1.5" r="1.6" fill="#222"/>`,
+cloud:()=>`<g fill="#fff"><circle r="14"/><circle cx="16" cy="-6" r="18"/><circle cx="34" r="13"/><rect width="34" height="13"/></g>`,
+river:()=>`<path d="M0 0Q100-14 200 0t200 0v44q-100-12-200 0T0 44z" fill="#3fa7d6"/><path class="wave" d="M20 16q20-6 40 0t40 0M150 26q20-6 40 0t40 0M280 14q20-6 40 0t40 0" stroke="#bfe8f7" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+pond:()=>`<ellipse rx="46" ry="10" fill="#b98a4a"/><path d="M-30 0l12-4 8 5 12-6 10 4 14-3M-10 1l-4 6M14 -2l4 7" stroke="#8a6030" stroke-width="1.6" fill="none"/>`
+};
+
+const DAY=['#8fd8f0','#e0f5fb'],DUSK=['#f39a4c','#fbd79a'];
+// [kind,x,y,scale,flip]
+const P=[
+ {cover:1,sky:DAY,items:[['sun',318,78,1],['cloud',50,70,1],['tree',84,236,1],['bird',240,118,1],['bird',268,100,.8],['hare',200,266,1.9]]},
+ {t:"It was a hot, hot day on the savanna. The big sun was shining.",sky:DAY,items:[['cloud',70,90,.8],['cloud',250,64,1],['sun',200,96,1.4],['tree',112,234,1.1],['tree',300,238,.8]]},
+ {t:"Sungura the hare was very thirsty. “I need water!” she said.",sky:DAY,items:[['sun',318,78,1],['tree',104,232,.9],['pond',270,276,1,0,1],['hare',196,268,2]]},
+ {t:"She met Twiga the giraffe. “Twiga, can you see any water?”",sky:DAY,items:[['cloud',60,80,.8],['tree',330,232,.8],['giraffe',246,274,1.25,1],['hare',140,272,1.4]]},
+ {t:"Twiga stretched her long, long neck. “I see a river, far away!”",sky:DAY,items:[['bird',110,100,1],['river',258,214,.3],['giraffe',190,282,1.35]]},
+ {t:"Along came Tembo the elephant. “Climb on my back, friends!”",sky:DAY,items:[['tree',330,232,.7],['giraffe',90,274,.85],['elephant',224,274,1.5],['hare',216,164,1.1]]},
+ {t:"On the way, they met slow Kobe the tortoise. Tembo lifted him up with his trunk.",sky:DAY,items:[['cloud',280,70,.9],['elephant',150,274,1.4],['hare',132,170,1],['tortoise',236,238,1.1]]},
+ {t:"At last, the river! Everyone drank cool, fresh water. Slurp, slurp!",sky:DAY,items:[['sun',320,76,.9],['river',0,262,1],['fish',200,290,1],['elephant',84,258,1],['hare',168,256,1.1],['tortoise',250,258,1],['giraffe',330,258,.85,1]]},
+ {end:1,t:"Friends who help each other are never alone. The End.",sky:DUSK,items:[['sun',320,96,1.1],['bird',90,90,1],['elephant',108,270,1],['giraffe',198,270,.85],['hare',266,270,1.1],['tortoise',326,270,1]]}
+];
+const TITLE="Sungura's Thirsty Day";
+
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function words(t){let i=0;return t.split(' ').map(w=>{const s=`<span class="w" data-c="${i}">${esc(w)}</span>`;i+=w.length+1;return s}).join(' ')}
+function ground(n){return `<path d="M0 222Q60 192 130 216Q200 186 280 212Q340 196 400 210V250H0z" fill="#b9c46a" opacity=".75"/><path d="M0 232Q100 212 200 230T400 224V330H0z" fill="#e3b04b"/><path d="M0 266Q120 250 240 266T400 260V330H0z" fill="#d39a3a"/><g stroke="#9c7a2a" stroke-width="2" stroke-linecap="round">${[40,150,250,360].map(x=>`<path d="M${x} 300l-4-10M${x} 300v-12M${x} 300l4-10"/>`).join('')}</g>`}
+function scene(p,n){
+ const it=p.items.map(([k,x,y,s,f,deco],i)=>{
+  const inner=deco?C[k]():`<g class="tap k-${k}" data-k="${k}" role="button" aria-label="${WORDS[k][1]}">${C[k]()}</g>`;
+  return `<g transform="translate(${x} ${y}) scale(${f?-s:s} ${s})"><g class="ent" style="--d:${(i*.12).toFixed(2)}s">${inner}</g></g>`}).join('');
+ return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient></defs><rect width="400" height="320" fill="url(#g${n})"/>${ground(n)}${it}</svg>`}
+const book=document.getElementById('book');
+book.innerHTML=P.map((p,n)=>`<section class="pg" data-n="${n}" aria-label="Page ${n+1}"><div class="scene">${scene(p,n)}</div><div class="txt">${p.cover?`<h1>${words(TITLE)}</h1><small>A live story from the Kenyan savanna. Tap the animals!</small><button class="big" data-go="1">Open the book</button>`:`<p>${words(p.t)}</p>${p.end?`<button class="big" data-go="1">Read again</button>`:''}`}</div></section>`).join('');
+const pages=[...book.children];
+
+/* ---------- sound ---------- */
+let ac,sndOn=true;
+function ctx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch(e){}return ac}
+function tone(f1,f2,d,type='sine',v=.25,at=0){const a=ctx();if(!a||!sndOn)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,freq,v=.3,at=0){const a=ctx();if(!a||!sndOn)return;const t=a.currentTime+at,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const SFX={
+ boing:()=>tone(180,620,.3,'sine',.3),
+ tweet:()=>{tone(2200,3200,.08,'sine',.18);tone(2400,3400,.08,'sine',.18,.12)},
+ trumpet:()=>{tone(260,420,.55,'sawtooth',.16);tone(390,620,.55,'square',.05)},
+ chime:()=>{tone(880,880,.7,'triangle',.2);tone(1320,1320,.7,'triangle',.12,.1);tone(1760,1760,.7,'triangle',.08,.2)},
+ rustle:()=>noise(.4,3200,.35),
+ pop:()=>tone(380,950,.14,'sine',.3),
+ slow:()=>{tone(160,120,.35,'triangle',.3);tone(140,100,.35,'triangle',.3,.35)},
+ bubble:()=>[0,.08,.16].forEach(t=>tone(300,900,.07,'sine',.2,t)),
+ splash:()=>{noise(.6,900,.45);noise(.4,2400,.2,.05)},
+ whoosh:()=>noise(.7,500,.35),
+ page:()=>noise(.25,1800,.18)
+};
+
+/* ---------- voice ---------- */
+const synth=window.speechSynthesis;let voices=[];
+const loadV=()=>{try{voices=synth.getVoices()}catch(e){}};
+if(synth){loadV();synth.onvoiceschanged=loadV}
+const pick=l=>voices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));
+const enV=()=>pick('en-ke')||pick('en-gb')||pick('en');
+function say(text,lang,onb,onend){if(!synth)return onend&&onend();const u=new SpeechSynthesisUtterance(text);const v=lang==='sw'?(pick('sw')||enV()):enV();if(v){u.voice=v;u.lang=v.lang}u.rate=.82;u.pitch=1.1;if(onb)u.onboundary=onb;u.onend=u.onerror=()=>onend&&onend();synth.speak(u)}
+
+const readBtn=document.getElementById('read'),readLbl=readBtn.querySelector('span');
+let reading=false;
+function clearHi(){book.querySelectorAll('.w.on').forEach(e=>e.classList.remove('on'))}
+function stopRead(){reading=false;synth&&synth.cancel();clearHi();readLbl.textContent='Read to me'}
+function readPage(){
+ if(!synth){readLbl.textContent='No voice on this device';return}
+ synth.cancel();clearHi();
+ const pg=pages[cur],p=P[cur],text=p.cover?TITLE:p.t,ws=[...pg.querySelectorAll('.w')];
+ reading=true;readLbl.textContent='Stop';
+ say(text,'en',e=>{if(e.name&&e.name!=='word')return;clearHi();let hit=ws[0];for(const w of ws)if(+w.dataset.c<=e.charIndex)hit=w;hit&&hit.classList.add('on')},()=>{if(reading){reading=false;clearHi();readLbl.textContent='Read to me'}});
+}
+readBtn.addEventListener('click',()=>{ctx();reading?stopRead():readPage()});
+
+/* ---------- taps ---------- */
+function bubble(x,y,k){const b=document.createElement('div');b.className='bub';const [sw,en]=WORDS[k];b.innerHTML=`<b>${sw}</b><span>${en}</span>`;b.style.left=Math.min(Math.max(x,70),innerWidth-70)+'px';b.style.top=Math.max(y,110)+'px';document.body.appendChild(b);setTimeout(()=>b.remove(),1950)}
+book.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){ctx();go(+g.dataset.go);return}
+ const t=e.target.closest('.tap');if(!t)return;
+ const k=t.dataset.k;t.classList.remove('go');void t.getBBox();t.classList.add('go');
+ t.addEventListener('animationend',()=>t.classList.remove('go'),{once:true});
+ SFX[WORDS[k][2]]();bubble(e.clientX,e.clientY,k);
+ if(synth){stopRead();say(WORDS[k][0],'sw');say(WORDS[k][1],'en')}
+});
+
+/* ---------- paging ---------- */
+let cur=-1,autoOn=true;
+const cnt=document.getElementById('count'),prev=document.getElementById('prev'),next=document.getElementById('next');
+function go(n){n=Math.max(0,Math.min(P.length-1,n));pages[n].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})}
+function setPage(n){
+ if(n===cur)return;const first=cur<0;cur=n;
+ pages.forEach((p,i)=>p.classList.toggle('on',i===n));
+ cnt.textContent=`${n+1} / ${P.length}`;prev.disabled=n===0;next.disabled=n===P.length-1;
+ stopRead();if(!first)SFX.page();
+ if(autoOn&&!first&&ac)setTimeout(()=>cur===n&&readPage(),650);
+ window.claude?.hot?.snapshot?.(()=>({p:cur}));
+}
+let st;book.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>setPage(Math.round(book.scrollLeft/book.clientWidth)),90)},{passive:true});
+prev.addEventListener('click',()=>{ctx();go(cur-1)});
+next.addEventListener('click',()=>{ctx();go(cur+1)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();ctx();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();ctx();go(cur-1)}});
+const tog=(b,f)=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);f(on)});
+tog(document.getElementById('auto'),v=>{autoOn=v;if(!v)stopRead()});
+tog(document.getElementById('snd'),v=>{sndOn=v});
+
+function start(d){setPage(0);const p=d&&d.p|0;if(p)requestAnimationFrame(()=>{book.scrollLeft=p*book.clientWidth;setPage(p)})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
